@@ -1,0 +1,33 @@
+{
+  "rules": {
+    ".read": false,
+    ".write": false,
+    "pickle_office": {
+      ".read": true,
+      ".write": true,
+      "chat": {
+        ".indexOn": ["ts"],
+        "$msg": {
+          ".validate": "newData.hasChildren(['text','ts'])",
+          "text": { ".validate": "newData.isString() && newData.val().length <= 500" }
+        }
+      },
+      "members": {
+        "$mid": {
+          ".validate": "newData.hasChildren(['name','zone'])",
+          "name": { ".validate": "newData.isString() && newData.val().length <= 20" },
+          "status": { ".validate": "newData.isString() && newData.val().length <= 60" }
+        }
+      },
+      "agenda": {
+        "$id": { "title": { ".validate": "newData.isString() && newData.val().length <= 120" } }
+      },
+      "academy": {
+        "$id": { "title": { ".validate": "newData.isString() && newData.val().length <= 140" } }
+      },
+      "personal": {
+        "$id": { "text": { ".validate": "newData.isString() && newData.val().length <= 140" } }
+      }
+    }
+  }
+}

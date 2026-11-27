@@ -1,0 +1,213 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>합동 비서실 · Shared Pickle Office</title>
+  <meta name="description" content="여러 피클과 사용자가 함께 쓰는 합동 비서실 — 오피스 맵, 회의실, 학원작업실, 개인작업실" />
+  <link rel="preconnect" href="https://www.gstatic.com" />
+  <link rel="stylesheet" href="style.css" />
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Ctext y='.9em' font-size='90'%3E%F0%9F%8F%A2%3C/text%3E%3C/svg%3E" />
+</head>
+<body>
+  <header class="topbar">
+    <div class="brand">
+      <span class="brand-emoji">🏢</span>
+      <div>
+        <h1>합동 비서실</h1>
+        <p class="brand-sub">Shared Pickle Office</p>
+      </div>
+    </div>
+
+    <nav class="tabs" aria-label="구역 선택">
+      <button class="tab active" data-view="map">🗺️ 오피스 맵</button>
+      <button class="tab" data-view="meeting">🪑 회의실</button>
+      <button class="tab" data-view="academy">📚 학원작업실</button>
+      <button class="tab" data-view="personal">🧑‍💻 개인작업실</button>
+    </nav>
+
+    <div class="who">
+      <button id="meBtn" class="me-chip" title="내 이름·역할 바꾸기">
+        <span id="meAvatar" class="avatar">?</span>
+        <span class="me-text">
+          <strong id="meName">입장 전</strong>
+          <small id="meRole">—</small>
+        </span>
+      </button>
+      <span id="netDot" class="net-dot offline" title="실시간 연결 상태"></span>
+    </div>
+  </header>
+
+  <main>
+    <!-- ① 오피스 맵 -->
+    <section id="view-map" class="view active">
+      <div class="map-wrap">
+        <div class="floorplan">
+          <div class="room room-meeting" data-zone="meeting">
+            <div class="room-head"><span class="room-icon">🪑</span><h2>회의실</h2><span class="count" data-count="meeting">0</span></div>
+            <p class="room-desc">함께 모여 이야기하는 자리</p>
+            <div class="occupants" data-occupants="meeting"></div>
+            <button class="room-enter" data-zone="meeting">이 방으로 이동</button>
+          </div>
+
+          <div class="room room-academy" data-zone="academy">
+            <div class="room-head"><span class="room-icon">📚</span><h2>학원작업실</h2><span class="count" data-count="academy">0</span></div>
+            <p class="room-desc">학원 업무 · 공유 할 일</p>
+            <div class="occupants" data-occupants="academy"></div>
+            <button class="room-enter" data-zone="academy">이 방으로 이동</button>
+          </div>
+
+          <div class="room room-personal" data-zone="personal">
+            <div class="room-head"><span class="room-icon">🧑‍💻</span><h2>개인작업실</h2><span class="count" data-count="personal">0</span></div>
+            <p class="room-desc">각자의 데스크</p>
+            <div class="occupants" data-occupants="personal"></div>
+            <button class="room-enter" data-zone="personal">이 방으로 이동</button>
+          </div>
+
+          <div class="room room-lounge" data-zone="lounge">
+            <div class="room-head"><span class="room-icon">☕</span><h2>휴게실</h2><span class="count" data-count="lounge">0</span></div>
+            <p class="room-desc">잠깐 쉬어가는 곳</p>
+            <div class="occupants" data-occupants="lounge"></div>
+            <button class="room-enter" data-zone="lounge">이 방으로 이동</button>
+          </div>
+
+          <div class="room room-lobby" data-zone="lobby">
+            <div class="room-head"><span class="room-icon">🛎️</span><h2>로비</h2><span class="count" data-count="lobby">0</span></div>
+            <p class="room-desc">출근 도장 · 대기</p>
+            <div class="occupants" data-occupants="lobby"></div>
+            <button class="room-enter" data-zone="lobby">이 방으로 이동</button>
+          </div>
+        </div>
+
+        <aside class="side">
+          <div class="card">
+            <h3>내 상태</h3>
+            <div class="myzone">
+              <span class="label">지금 있는 곳</span>
+              <strong id="myZone">—</strong>
+            </div>
+            <label class="field">
+              <span>상태 메시지</span>
+              <input id="statusInput" type="text" maxlength="60" placeholder="예: 견적서 정리 중" />
+            </label>
+            <div class="quick-status" id="quickStatus">
+              <button data-status="작업 중">작업 중</button>
+              <button data-status="통화 중">통화 중</button>
+              <button data-status="외근">외근</button>
+              <button data-status="잠깐 자리 비움">자리 비움</button>
+              <button data-status="">상태 지우기</button>
+            </div>
+          </div>
+
+          <div class="card">
+            <h3>지금 사무실 (<span id="onlineCount">0</span>명)</h3>
+            <ul id="peopleList" class="people"></ul>
+            <p class="hint">5분 넘게 소식이 없으면 <b>자리 비움</b>으로 표시됩니다.</p>
+          </div>
+        </aside>
+      </div>
+    </section>
+
+    <!-- ② 회의실 -->
+    <section id="view-meeting" class="view">
+      <div class="split">
+        <div class="card chat-card">
+          <h2>🪑 회의실 대화</h2>
+          <div id="chatLog" class="chat-log" aria-live="polite"></div>
+          <form id="chatForm" class="composer">
+            <input id="chatInput" type="text" maxlength="500" placeholder="회의실에 말 걸기…" autocomplete="off" />
+            <button type="submit">보내기</button>
+          </form>
+        </div>
+
+        <div class="card">
+          <h2>📋 안건 보드</h2>
+          <form id="agendaForm" class="composer">
+            <input id="agendaInput" type="text" maxlength="120" placeholder="새 안건을 적어 주세요" autocomplete="off" />
+            <button type="submit">추가</button>
+          </form>
+          <ul id="agendaList" class="tasks"></ul>
+        </div>
+      </div>
+    </section>
+
+    <!-- ③ 학원작업실 -->
+    <section id="view-academy" class="view">
+      <div class="card">
+        <div class="card-head">
+          <h2>📚 학원 업무 보드</h2>
+          <span class="hint">할 일을 적고, 담당과 진행 상태를 함께 봅니다.</span>
+        </div>
+        <form id="academyForm" class="composer grid-form">
+          <input id="academyInput" type="text" maxlength="140" placeholder="할 일 (예: 12월 모의평가 문항 검수)" autocomplete="off" required />
+          <input id="academyAssignee" type="text" maxlength="20" placeholder="담당 (비우면 나)" autocomplete="off" />
+          <button type="submit">추가</button>
+        </form>
+        <div class="board">
+          <div class="col" data-status="todo"><h3>⏳ 대기</h3><ul class="tasks" data-board="todo"></ul></div>
+          <div class="col" data-status="doing"><h3>🚀 진행 중</h3><ul class="tasks" data-board="doing"></ul></div>
+          <div class="col" data-status="done"><h3>✅ 완료</h3><ul class="tasks" data-board="done"></ul></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ④ 개인작업실 -->
+    <section id="view-personal" class="view">
+      <div class="split">
+        <div class="card">
+          <div class="card-head">
+            <h2>🧑‍💻 내 데스크</h2>
+            <span class="hint">내 체크리스트는 나만의 데스크에 쌓입니다.</span>
+          </div>
+          <form id="personalForm" class="composer">
+            <input id="personalInput" type="text" maxlength="140" placeholder="내 작업 메모 · 체크리스트" autocomplete="off" required />
+            <button type="submit">추가</button>
+          </form>
+          <ul id="personalList" class="tasks"></ul>
+          <p id="personalEmpty" class="empty">아직 적어 둔 작업이 없습니다.</p>
+        </div>
+
+        <div class="card">
+          <div class="card-head">
+            <h2>👀 다른 작업실</h2>
+            <label class="switch">
+              <input type="checkbox" id="peekToggle" />
+              <span>다른 사람 작업실도 보기</span>
+            </label>
+          </div>
+          <ul id="peekList" class="tasks"></ul>
+          <p id="peekEmpty" class="empty">다른 사람의 작업실은 비어 있습니다.</p>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer class="foot">
+    <span>실시간 동기화: Firebase Realtime Database</span>
+    <span id="footMeta">—</span>
+  </footer>
+
+  <!-- 입장 / 프로필 -->
+  <div id="joinModal" class="modal">
+    <div class="modal-box">
+      <h2 id="joinTitle">합동 비서실 입장</h2>
+      <p class="modal-sub">이름을 적으면 오피스 맵에 내 자리가 생깁니다.</p>
+      <label class="field"><span>이름 / 피클 이름</span>
+        <input id="joinName" type="text" maxlength="20" placeholder="예: 쫑, 영환" />
+      </label>
+      <label class="field"><span>역할 · 소속 (선택)</span>
+        <input id="joinRole" type="text" maxlength="30" placeholder="예: 비서, 대표, 에듀텍비전" />
+      </label>
+      <div class="field"><span>색</span><div id="colorPick" class="colors"></div></div>
+      <div class="modal-actions">
+        <button id="joinCancel" class="ghost" hidden>취소</button>
+        <button id="joinGo">입장하기</button>
+      </div>
+    </div>
+  </div>
+
+  <div id="toast" class="toast" hidden></div>
+
+  <script type="module" src="app.js"></script>
+</body>
+</html>
