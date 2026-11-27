@@ -4,8 +4,9 @@
 빌드 없이 정적 파일만으로 동작하고, 데이터는 **Firebase Realtime Database**(무료 Spark 요금제)로
 브라우저끼리 실시간 동기화됩니다.
 
-- 주소(배포 후): `https://pangong2-rgb.github.io/pickle-office/`
-- 데이터 경로: `pickle_office/` (Firebase 프로젝트 `pickle-office-4b343`, 리전 asia-southeast1)
+- 주소: **https://pangong2-rgb.github.io/pickle-office/** (GitHub Pages · `main` 브랜치 / 루트)
+- 데이터 경로: `pickle_office/` (Firebase 프로젝트 `pickle-office-4b343`, Realtime Database 리전 asia-southeast1)
+- 실시간 DB 주소: `https://pickle-office-4b343-default-rtdb.asia-southeast1.firebasedatabase.app`
 
 ## 4개 구역
 
