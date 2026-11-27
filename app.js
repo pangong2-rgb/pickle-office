@@ -38,6 +38,7 @@ let serverOffset = 0;
 let connected = false;
 let peekOn = false;
 let myRef = null;
+let presenceWired = false;
 
 const $ = (sel) => document.querySelector(sel);
 const $$ = (sel) => Array.from(document.querySelectorAll(sel));
@@ -192,27 +193,30 @@ async function attachPresence() {
     ts: serverTimestamp()
   }).catch((e) => toast("저장 실패: " + e.message));
 
-  onValue(ref(db, ".info/connected"), (snap) => {
-    const ok = snap.val() === true;
-    setNet(ok);
-    if (!ok) return;
-    onDisconnect(myRef).update({ online: false, ts: serverTimestamp() });
-    update(myRef, { online: true, ts: serverTimestamp() });
-  });
+  if (!presenceWired) {
+    presenceWired = true;
+    onValue(ref(db, ".info/connected"), (snap) => {
+      const ok = snap.val() === true;
+      setNet(ok);
+      if (!ok || !myRef) return;
+      onDisconnect(myRef).update({ online: false, ts: serverTimestamp() });
+      update(myRef, { online: true, ts: serverTimestamp() });
+    });
 
-  onValue(ref(db, ".info/serverTimeOffset"), (snap) => {
-    serverOffset = snap.val() || 0;
-  });
+    onValue(ref(db, ".info/serverTimeOffset"), (snap) => {
+      serverOffset = snap.val() || 0;
+    });
+
+    window.addEventListener("beforeunload", () => {
+      if (myRef) update(myRef, { online: false }).catch(() => {});
+    });
+  }
 
   clearInterval(window.__poBeat);
   window.__poBeat = setInterval(() => {
-    if (!me || !connected) return;
+    if (!me || !connected || !myRef) return;
     update(myRef, { ts: serverTimestamp(), online: true }).catch(() => {});
   }, HEARTBEAT_MS);
-
-  window.addEventListener("beforeunload", () => {
-    if (myRef) update(myRef, { online: false }).catch(() => {});
-  });
 }
 
 function isHere(m) {
@@ -390,7 +394,7 @@ function renderAgenda() {
     .sort((a, b) => Number(!!a.done) - Number(!!b.done) || (a.ts || 0) - (b.ts || 0));
 
   if (!rows.length) {
-    list.appendChild(el("p", "empty", "안건이 없습니다. 회의에서 다룰 것을 적어 두세요."));
+    list.appendChild(el("li", "empty", "안건이 없습니다. 회의에서 다룰 것을 적어 두세요."));
     return;
   }
 
@@ -438,7 +442,7 @@ function renderAcademy() {
   if (!rows.length) {
     ["todo", "doing", "done"].forEach((s) => {
       const ul = document.querySelector(`[data-board="${s}"]`);
-      if (ul) ul.appendChild(el("p", "empty", s === "todo" ? "할 일을 추가해 보세요." : "—"));
+      if (ul) ul.appendChild(el("li", "empty", s === "todo" ? "할 일을 추가해 보세요." : "—"));
     });
     return;
   }
