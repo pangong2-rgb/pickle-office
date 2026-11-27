@@ -45,3 +45,4 @@ pickle_office/
 - `app.js` — 4개 구역 로직, Firebase 실시간 동기화
 - `firebase-config.js` — Firebase 웹 설정 (공개 정보)
 - `firebase-rules.json` — 콘솔에 붙여 넣은 보안 규칙 사본
+
