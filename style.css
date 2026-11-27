@@ -152,6 +152,7 @@ main { flex: 1; padding: 22px; max-width: 1280px; margin: 0 auto; width: 100%; }
 }
 .room:hover { border-color: #ffc3d3; box-shadow: 0 8px 22px rgba(255,140,170,.16); }
 .room.here { border-color: var(--pink); box-shadow: 0 0 0 3px rgba(255,122,156,.16) inset; }
+.room.here .count { margin-right: 46px; }
 .room.here::after {
   content: "내 자리";
   position: absolute; top: -9px; right: 12px;
