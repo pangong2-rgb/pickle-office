@@ -125,7 +125,7 @@ main { flex: 1; padding: 22px; max-width: 1280px; margin: 0 auto; width: 100%; }
   grid-template-columns: 1fr 1fr;
   grid-template-areas:
     "meeting academy"
-    "personal accent"
+    "personal personal"
     "lobby lounge";
   gap: 12px;
   padding: 14px;
