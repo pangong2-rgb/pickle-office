@@ -1,0 +1,1370 @@
+<!DOCTYPE html>
+<html lang="ko" data-wide>
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#0f766e">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="한의원 영업관리">
+<title>수도권 한의원 개원 현황</title>
+<style>
+  :root{
+    --bg:#f6f7f9; --card:#ffffff; --ink:#14181f; --muted:#6b7280; --line:#e5e7eb;
+    --accent:#0f766e; --accent-weak:#ccfbf1; --warn:#b45309; --warn-weak:#fef3c7;
+    --chip:#eef2f7; --shadow:0 1px 2px rgba(16,24,40,.06),0 1px 3px rgba(16,24,40,.08);
+  }
+  @media (prefers-color-scheme: dark){
+    :root{ --bg:#0f1115; --card:#171a20; --ink:#e8eaee; --muted:#9aa3af; --line:#262b34;
+      --accent:#5eead4; --accent-weak:#134e4a; --warn:#fbbf24; --warn-weak:#3f2d09;
+      --chip:#1f242c; --shadow:none; }
+  }
+  *{box-sizing:border-box}
+  html,body{margin:0;padding:0}
+  body{
+    background:var(--bg); color:var(--ink);
+    font-family:Pretendard,-apple-system,BlinkMacSystemFont,"Apple SD Gothic Neo","Malgun Gothic",system-ui,sans-serif;
+    font-size:15px; line-height:1.45; -webkit-text-size-adjust:100%;
+    padding-bottom:calc(28px + env(safe-area-inset-bottom));
+  }
+  .wrap{max-width:1180px;margin:0 auto;padding:16px 14px 0}
+  h1{font-size:19px;margin:0;letter-spacing:-.02em}
+  .sub{color:var(--muted);font-size:12.5px;margin-top:3px}
+  .top{display:flex;flex-direction:column;gap:2px;margin-bottom:12px}
+  .stats{display:flex;gap:6px;overflow-x:auto;padding-bottom:2px;scrollbar-width:none}
+  .stats::-webkit-scrollbar{display:none}
+  .stat{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:7px 10px;min-width:fit-content;box-shadow:var(--shadow)}
+  .stat b{font-size:15px;display:block;line-height:1.1}
+  .stat span{font-size:11px;color:var(--muted);white-space:nowrap}
+  .controls{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:10px;margin:12px 0;box-shadow:var(--shadow);display:grid;gap:8px;grid-template-columns:1fr}
+  @media (min-width:620px){ .controls{grid-template-columns:1.4fr 1fr 1fr 1fr} }
+  input[type=search],select,textarea{font:inherit;color:inherit;background:var(--bg);border:1px solid var(--line);border-radius:9px;padding:9px 10px;width:100%;-webkit-appearance:none;appearance:none}
+  select{background-image:linear-gradient(45deg,transparent 50%,var(--muted) 50%),linear-gradient(135deg,var(--muted) 50%,transparent 50%);background-position:calc(100% - 16px) 55%,calc(100% - 11px) 55%;background-size:5px 5px,5px 5px;background-repeat:no-repeat;padding-right:26px}
+  textarea{resize:vertical;min-height:38px;font-size:13.5px}
+  .actions{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin:0 0 12px}
+  button{border:0;border-radius:10px;padding:10px 14px;font:inherit;font-weight:600;cursor:pointer;background:var(--accent);color:#fff}
+  button.ghost{background:var(--card);color:var(--ink);border:1px solid var(--line);box-shadow:var(--shadow)}
+  .hint{color:var(--muted);font-size:12px}
+  .list{display:grid;gap:10px;grid-template-columns:1fr}
+  @media (min-width:900px){ .list{grid-template-columns:1fr 1fr} }
+  .card{background:var(--card);border:1px solid var(--line);border-radius:13px;padding:12px 12px 10px;box-shadow:var(--shadow);display:flex;flex-direction:column;gap:8px}
+  .card h2{font-size:15.5px;margin:0;display:flex;gap:7px;align-items:center;flex-wrap:wrap;letter-spacing:-.01em}
+  .badge{font-size:10.5px;font-weight:700;padding:2.5px 7px;border-radius:999px;background:var(--accent-weak);color:var(--accent);white-space:nowrap}
+  .badge.open{background:var(--warn-weak);color:var(--warn)}
+  .meta{display:flex;flex-wrap:wrap;gap:4px 10px;font-size:12.5px;color:var(--muted)}
+  .meta b{color:var(--ink);font-weight:600}
+  .addr{font-size:13px;color:var(--ink)}
+  .nophone{opacity:.75}
+  .home{font-size:11.5px;color:var(--muted);word-break:break-all}
+  .row{display:flex;gap:8px;align-items:flex-start}
+  .row .status{flex:0 0 118px}
+  .row .memo{flex:1 1 auto}
+  .src{font-size:11.5px;color:var(--muted);display:flex;gap:6px;flex-wrap:wrap;align-items:baseline}
+  .src .url{word-break:break-all;color:var(--ink);opacity:.72;font-size:11px}
+  .empty{color:var(--muted);text-align:center;padding:34px 10px;font-size:14px}
+  .note{font-size:11.5px;color:var(--muted)}
+  footer{color:var(--muted);font-size:11.5px;margin:18px 2px 0;line-height:1.6}
+  .saved{font-size:11.5px;color:var(--accent);min-height:16px}
+  .sel{background:var(--bg)}
+  /* ── 연락(전화·문자·메일) ── */
+  .contactbar{display:flex;gap:6px;flex-wrap:wrap;margin-top:2px}
+  .contactbar .btn{display:inline-flex;align-items:center;gap:4px;text-decoration:none;font-size:12.5px;font-weight:600;padding:7px 10px;border-radius:9px;background:var(--accent);color:#fff;border:1px solid transparent;line-height:1.2}
+  .contactbar .btn.ghost{background:var(--card);color:var(--ink);border-color:var(--line)}
+  .fields{display:grid;gap:6px;grid-template-columns:1fr 1fr}
+  .mini{font-size:12.5px;padding:7px 9px}
+  .lastct{font-size:11.5px;color:var(--muted);display:flex;gap:6px;align-items:center;flex-wrap:wrap}
+  .linkbtn{background:none;border:0;color:var(--accent);font-size:11.5px;font-weight:600;padding:0 2px;cursor:pointer;box-shadow:none}
+  .warnline{font-size:11.5px;color:var(--warn);background:var(--warn-weak);border-radius:8px;padding:6px 8px;line-height:1.4}
+  .chiphint{font-size:10.5px;font-weight:700;padding:1px 6px;border-radius:999px;background:var(--chip);color:var(--muted)}
+  /* 바텀 고정 바 */
+  .bottombar{position:fixed;left:0;right:0;bottom:0;background:var(--card);border-top:1px solid var(--line);display:flex;justify-content:center;gap:8px;padding:8px 12px calc(8px + env(safe-area-inset-bottom));z-index:20;box-shadow:0 -2px 10px rgba(16,24,40,.08)}
+  .bottombar button{flex:1;max-width:280px;font-size:13.5px;padding:11px 6px;white-space:nowrap}
+  body{padding-bottom:calc(88px + env(safe-area-inset-bottom))}
+  /* 시트/오버레이 */
+  .overlay{position:fixed;inset:0;background:rgba(8,10,14,.55);z-index:40;display:none}
+  .overlay.on{display:block}
+  .sheet{position:fixed;left:0;right:0;bottom:0;background:var(--card);border-radius:16px 16px 0 0;padding:16px 14px calc(16px + env(safe-area-inset-bottom));z-index:41;display:none;max-height:92vh;overflow:auto;box-shadow:0 -6px 24px rgba(16,24,40,.18)}
+  .sheet.on{display:block}
+  .sheet h3{font-size:16px;margin:0 0 10px;padding-right:34px}
+  .sheet .close{position:absolute;right:8px;top:8px;background:none;border:0;font-size:24px;line-height:1;color:var(--muted);padding:6px 9px;box-shadow:none}
+  .field{margin-bottom:10px}
+  .field label{display:block;font-size:12px;color:var(--muted);margin-bottom:4px;line-height:1.4}
+  .cm-head{display:flex;align-items:center;gap:8px;margin:0 0 10px;padding-right:30px}
+  .cm-head .prog{flex:1;height:6px;background:var(--chip);border-radius:99px;overflow:hidden}
+  .cm-head .prog i{display:block;height:100%;background:var(--accent);width:0;transition:width .2s}
+  .cm-name{font-size:17px;font-weight:700;letter-spacing:-.01em;display:flex;gap:6px;align-items:center;flex-wrap:wrap}
+  .cm-phone{font-size:15.5px;font-weight:700;margin:6px 0 2px}
+  .cm-foot{display:flex;gap:6px;margin-top:12px}
+  .cm-foot button{flex:1;padding:11px 8px;font-size:13.5px}
+  .cm-foot button.ghost{flex:0 0 auto;min-width:74px}
+  .copytxt{white-space:pre-wrap;font-size:13.5px;background:var(--bg);border:1px solid var(--line);border-radius:10px;padding:10px;word-break:break-all;user-select:text;-webkit-user-select:text;line-height:1.5}
+
+  /* ── 웹 관리판: 동기화 표시·잠금 ── */
+  .syncbar{display:flex;align-items:center;justify-content:space-between;gap:8px;margin:0 0 4px}
+  .chip{font-size:11px;font-weight:700;color:var(--accent);background:var(--accent-weak);border-radius:999px;padding:3px 9px;white-space:nowrap}
+  .chip.bad{color:var(--warn);background:var(--warn-weak)}
+  body.locked{overflow:hidden}
+  #lock{position:fixed;inset:0;z-index:80;display:none;align-items:center;justify-content:center;padding:20px;
+    background:radial-gradient(130% 90% at 50% -10%, #11463f 0%, #0b1220 58%, #070a10 100%)}
+  .lockcard{width:100%;max-width:370px;background:var(--card);border:1px solid var(--line);border-radius:18px;
+    padding:24px 20px calc(20px + env(safe-area-inset-bottom));box-shadow:0 20px 60px rgba(0,0,0,.45);text-align:center}
+  .lockcard .lk-ico{width:54px;height:54px;margin:0 auto 12px;border-radius:16px;display:flex;align-items:center;justify-content:center;
+    font-size:26px;background:var(--accent-weak);color:var(--accent)}
+  .lockcard h2{font-size:18px;margin:0 0 6px;letter-spacing:-.02em}
+  .lockcard p{font-size:12.5px;color:var(--muted);margin:0 0 16px;line-height:1.55}
+  .lockcard input[type=password]{font-size:16px;padding:12px 12px;text-align:center;letter-spacing:.08em}
+  .lockcard .chk{display:flex;align-items:center;justify-content:center;gap:6px;font-size:12px;color:var(--muted);margin:10px 0 14px;cursor:pointer}
+  .lockcard .chk input{appearance:auto;-webkit-appearance:checkbox;width:15px;height:15px}
+  .lockcard button{width:100%;padding:13px;font-size:15px}
+  .lockmsg{font-size:12.5px;color:var(--warn);min-height:18px;margin-top:10px;line-height:1.4}
+  .lockfoot{font-size:11.5px;color:var(--muted);margin-top:14px;padding-top:12px;border-top:1px solid var(--line);line-height:1.5}
+  @media (min-width:900px){
+    .controls{position:sticky;top:8px;z-index:12}
+    .bottombar{position:static;background:transparent;border:1px solid var(--line);border-radius:12px;margin:14px 0 0;box-shadow:none;padding:8px}
+    body{padding-bottom:28px}
+    .bottombar button{max-width:none}
+  }
+  @media (min-width:1280px){ .wrap{max-width:1320px} }
+</style>
+</head>
+<body>
+
+<div id="lock">
+  <div class="lockcard">
+    <div class="lk-ico">🔒</div>
+    <h2>수도권 한의원 개원 현황</h2>
+    <p>PC와 폰에서 같은 목록을 함께 관리하는 화면입니다.<br>비밀번호를 넣으면 저장된 영업상태·메모가 열립니다.</p>
+    <input id="pw" type="password" placeholder="비밀번호" autocomplete="current-password" aria-label="비밀번호">
+    <label class="chk"><input type="checkbox" id="remember" checked> 이 기기에서 기억하기</label>
+    <button id="btnUnlock" type="button">열기</button>
+    <div class="lockmsg" id="lockMsg"></div>
+    <div class="lockfoot">영업상태·메모는 이 비밀번호로 암호화해 보관합니다.<br>비밀번호를 잊으면 피클에게 물어보세요.</div>
+  </div>
+</div>
+
+<div class="wrap">
+  <div class="top">
+    <div class="syncbar"><span class="chip" id="chip">연결 중…</span><button class="linkbtn" id="btnLock" type="button">잠그기</button></div>
+    <h1>수도권 한의원 개원 현황</h1>
+    <div class="sub" id="subline">서울·경기·인천 · 개원 예정 + 최근 개설신고</div>
+  </div>
+
+  <div class="stats" id="stats"></div>
+
+  <div class="controls">
+    <input type="search" id="q" placeholder="한의원명·주소·키워드 검색" autocomplete="off">
+    <select id="fRegion" aria-label="지역">
+      <option value="">지역 전체</option><option>서울</option><option>경기</option><option>인천</option>
+    </select>
+    <select id="fStage" aria-label="단계">
+      <option value="">단계 전체</option><option value="개원 예정">개원 예정</option><option value="개설신고">개설신고 완료</option>
+    </select>
+    <select id="fStatus" aria-label="영업상태">
+      <option value="">영업상태 전체</option>
+      <option>미접촉</option><option>방문·통화</option><option>제안중</option><option>계약완료</option><option>보류</option>
+    </select>
+  </div>
+
+  <div class="actions">
+    <button id="btnXlsx">엑셀(.xlsx) 저장</button>
+    <button class="ghost" id="btnXlsxAll">전체 목록 엑셀</button>
+    <button class="ghost" id="btnTmpl">문자·메일 문안</button>
+    <span class="hint" id="count"></span>
+  </div>
+
+  <div class="list" id="list"></div>
+  <div class="empty" id="empty" style="display:none">조건에 맞는 한의원이 없습니다.</div>
+  <div class="saved" id="saved"></div>
+
+  <footer>
+    <b>웹 관리판</b> · PC와 폰에서 같은 자료를 보고 고칩니다. 영업상태·메모·담당자·이메일·연락기록은 적는 즉시 저장되고(비밀번호로 암호화), 다른 기기 화면에도 몇 초 안에 반영됩니다.<br>
+    개설일은 지자체 개설신고(인허가) 기준이며 실제 진료 시작일과 다를 수 있습니다. 개원 예정일은 채용공고·보도 등 공개된 신호에서 확인된 값입니다.<br>
+    전화번호는 확인된 경우에만 표시했습니다(미확인 공란). ☎ 전화·✉ 문자 버튼은 휴대폰의 전화·메시지 앱을, [@ Gmail]은 Gmail 작성 화면을 문안이 채워진 채로 엽니다. [📧 Gmail]에서 발송 모드로 한 곳씩 넘기며 보낼 수 있습니다. 문안은 [문자·메일 문안]에서 고칠 수 있습니다.<br>
+    개설신고 연락처는 대부분 유선번호라 문자는 도달하지 않을 수 있습니다. 광고성 문자·메일은 (광고) 표시·발신자 표시·수신거부 안내가 필요하고, 문자는 밤 9시~아침 8시 발송을 피해야 합니다.
+  </footer>
+</div>
+
+<div class="bottombar">
+  <button class="ghost" id="btnContactMode" type="button">👥 연락 모드</button>
+  <button class="ghost" id="btnGmail" type="button">📧 Gmail</button>
+  <button id="btnXlsxSticky" type="button">📥 엑셀 저장</button>
+</div>
+
+<div class="overlay" id="ovl"></div>
+
+<section class="sheet" id="tmplSheet" aria-label="문자·메일 문안">
+  <button class="close" id="tmplClose" type="button" aria-label="닫기">×</button>
+  <h3>문자·메일 문안</h3>
+  <div class="note" style="margin:-4px 0 10px">{한의원}·{지역}·{주소} 자리에 각 항목 값이 들어갑니다.</div>
+  <div class="field">
+    <label>문자 문안</label>
+    <textarea id="tplSms" rows="9"></textarea>
+  </div>
+  <div class="field">
+    <label>메일 제목</label>
+    <input id="tplMailSub" type="text">
+  </div>
+  <div class="field">
+    <label>메일 본문</label>
+    <textarea id="tplMailBody" rows="9"></textarea>
+  </div>
+  <div class="actions" style="margin:0 0 4px">
+    <button id="tplSave" type="button">문안 저장</button>
+    <button class="ghost" id="tplReset" type="button">기본 문안으로</button>
+  </div>
+</section>
+
+<section class="sheet" id="copySheet" aria-label="복사할 내용">
+  <button class="close" id="copyClose" type="button" aria-label="닫기">×</button>
+  <h3>복사할 내용</h3>
+  <div class="note" style="margin:-4px 0 8px">아래 글자를 길게 눌러 선택·복사할 수 있습니다.</div>
+  <div id="copyText" class="copytxt"></div>
+  <div class="actions" style="margin:8px 0 0">
+    <button id="copyTry" type="button">복사</button>
+  </div>
+</section>
+
+<section class="sheet" id="cmSheet" aria-label="연락 모드">
+  <button class="close" id="cmClose" type="button" aria-label="닫기">×</button>
+  <div class="cm-head">
+    <span class="hint" id="cmProgText"></span>
+    <span class="prog"><i id="cmProg"></i></span>
+  </div>
+  <div id="cmBody"></div>
+</section>
+
+<section class="sheet" id="gmSheet" aria-label="Gmail 보내기">
+  <button class="close" id="gmClose" type="button" aria-label="닫기">×</button>
+  <div class="cm-head">
+    <span class="hint" id="gmProgText"></span>
+    <span class="prog"><i id="gmProg"></i></span>
+  </div>
+  <div id="gmBody"></div>
+  <div class="contactbar" style="margin-top:10px">
+    <a class="btn" id="gmOpen" href="https://mail.google.com/mail/?view=cm&fs=1">📧 Gmail로 열기</a>
+    <button class="btn ghost" id="gmCopy" type="button">⧉ 문안 복사</button>
+    <button class="btn ghost" id="gmPrompt" type="button">🤝 피클에게 보내기</button>
+  </div>
+  <div class="cm-foot">
+    <button class="ghost" id="gmSkip" type="button">건너뛰기</button>
+    <button id="gmDone" type="button">메일 보냄</button>
+  </div>
+  <div class="note">[Gmail로 열기]는 폰에 로그인된 Gmail 계정의 작성 화면을 문안이 채워진 채로 엽니다(보내기는 Gmail에서 한 번 더 누릅니다). [피클에게 보내기]는 지금 화면 내용을 피클에게 넘겨, 채팅에서 확인한 뒤 피클이 Gmail로 보내 드립니다.</div>
+</section>
+
+<script>
+/* ---------- 기준 데이터 (2026-12-04 수집) ---------- */
+const BASE_DATA = [
+  /* ── 개원 예정 (공고·보도 기준) ── */
+  {id:"c01", stage:"개원 예정", name:"르니크한의원 강남본점", region:"서울", addr:"서울특별시 강남구 강남대로 502 (신논현역·논현역 도보 5분)", phone:"", date:"2027년 1월", sort:"2027-01-15", src:"https://moganmu.com/jobs/121838", srcName:"모간무(잡코리아)", note:"1월 개원, 상담실장 채용. 피부미용·다이어트"},
+  {id:"c02", stage:"개원 예정", name:"선수한의원 송도", region:"인천", addr:"인천광역시 연수구 컨벤시아대로 69, 송도밀레니엄 5층 509호", phone:"", date:"2027년 1월 중순", sort:"2027-01-14", src:"https://moganmu.com/jobs/116825", srcName:"모간무(메디잡)", note:"인테리어 1월 초 완료, 원장 외 6~7명 규모. 통증·다이어트"},
+  {id:"c03", stage:"개원 예정", name:"한티경희일등한의원", region:"서울", addr:"서울특별시 강남구 선릉로 301, 2층 (한티역 8번 출구)", phone:"", date:"2027년 1월 1일", sort:"2027-01-01", src:"https://moganmu.com/jobs/114090", srcName:"모간무(널스잡)", note:"오픈 예정. 채용문의 010-4972-7510"},
+  {id:"c04", stage:"개원 예정", name:"사당끗한의원", region:"서울", addr:"서울특별시 동작구 동작대로 89, 골든시네마타워 6층 (이수역 7번 출구 1분)", phone:"", date:"2026년 12월 19일", sort:"2026-12-19", src:"https://freehire.me/jobs/isuyeog-yeonbong-3900-sadang-ggeus-hanyiweon-pibugwanrisa-mojibhabnida-sadangggeushanyiweon-fvr6fvf5", srcName:"프리하이어(사람인)", note:"피부미용 전문. 오픈 전 2~3일 교육"},
+  {id:"c05", stage:"개원 예정", name:"장승배기경희한의원", region:"서울", addr:"서울특별시 강남구 학동로42길 67-5, 2층 (강남구청역 4번 출구 도보 6~7분)", phone:"", date:"2026년 12월 중순", sort:"2026-12-15", src:"https://moganmu.com/jobs/126566", srcName:"모간무(널스잡)", note:"개원 준비 포함 채용, 목·일 휴진"},
+  {id:"c06", stage:"개원 예정", name:"수석한의원", region:"경기", addr:"경기도 부천시 원미구 석천로 176 (중동, 이원빌딩) 3층 · 부천시청역 2번 출구 200m", phone:"", date:"2026년 12월 말", sort:"2026-12-28", src:"https://moganmu.com/jobs/103915", srcName:"모간무(메디잡)", note:"12/21부터 출근 가능자. 척추관절·맞춤한약·피부미용"},
+  {id:"c07", stage:"개원 예정", name:"통찰한의원", region:"서울", addr:"서울특별시 송파구 법원로 128, 지하 CG102호 (문정역 4번 출구 지하통로 직통)", phone:"", date:"2026년 12월 중순", sort:"2026-12-15", src:"https://moganmu.com/jobs/106851", srcName:"모간무(널스잡)", note:"12월 초 출근·교육 후 개원, 토·일 휴무"},
+  {id:"c08", stage:"개원 예정", name:"맵시한의원", region:"서울", addr:"서울특별시 강서구 공항대로 247, 퀸즈파크나인 (마곡동)", phone:"", date:"2026년 12월 초~중순", sort:"2026-12-10", src:"https://moganmu.com/jobs/120110", srcName:"모간무(사람인)", note:"마곡동 신규 개원, 레이저·리프팅 시술실"},
+  {id:"c09", stage:"개원 예정", name:"정원365한의원", region:"인천", addr:"인천광역시 서해구 가정로 370, 2층 (정서진중앙시장 인근 · 가정중앙시장역 2번 출구 300m)", phone:"", date:"2026년 12월 7일", sort:"2026-12-07", src:"https://moganmu.com/jobs/123622", srcName:"모간무(널스잡)", note:"약 100평 신규 시설, 12/1~6 사전교육. 일·월 연속휴무"},
+  {id:"c10", stage:"개원 예정", name:"경희이로움한의원", region:"서울", addr:"서울특별시 강남구 개포로 310 (개포동, 디에이치퍼스티어아이파크) 근린생활시설 7동 3층 · 구룡역 도보 12분", phone:"", date:"2026년 12월 3일 정식 진료", sort:"2026-12-03", src:"https://moganmu.com/jobs/127626", srcName:"모간무(잡코리아)", note:"예약제 운영. 인허가 기록은 아직 미확인"},
+  {id:"c11", stage:"개원 예정", name:"생기한의원 왕십리점", region:"서울", addr:"서울특별시 성동구 왕십리로 410 (하왕십리동, 센트라스) 119호 · 상왕십리역 1번 출구 20m", phone:"", date:"2026년 12월 1일", sort:"2026-12-01", src:"https://moganmu.com/jobs/104584", srcName:"모간무(잡코리아)", note:"상담실장 채용 공고. 상처치료·피부질환·미용 레이저"},
+  {id:"c12", stage:"개원 예정", name:"탑한의원", region:"인천", addr:"인천광역시 서해구 청라커낼로288번길 16, 203호 (청라국제도시)", phone:"", date:"2026년 12월", sort:"2026-12-01", src:"https://moganmu.com/jobs/130683", srcName:"모간무(널스잡)", note:"청라 신규 개원, 파트타임 조무사 채용"},
+
+  /* ── 개설신고 완료 (인허가 확인) ── */
+  {id:"c20", stage:"개설신고", name:"장원급제한의원", region:"서울", addr:"서울특별시 강남구 논현로28길 53, 4층 (도곡동 · 매봉역 4번 출구 3분)", phone:"", date:"2026-11-26", sort:"2026-11-26", src:"https://mediharu.com/opening/daily/2026-11-26", srcName:"메디하루(행안부 인허가)", note:"12/8 개원 예정 공고 확인"},
+  {id:"c21", stage:"개설신고", name:"청담온한의원", region:"서울", addr:"서울특별시 강남구 도산대로 326, 대동타워 11층 1101호 (논현동)", phone:"02-541-7003", date:"2026-11-25", sort:"2026-11-25", src:"https://mediharu.com/opening/daily/2026-11-25", srcName:"메디하루(행안부 인허가)", home:"https://cheongdamon.com", note:""},
+  {id:"c22", stage:"개설신고", name:"인천검단끗한의원", region:"인천", addr:"인천광역시 검단구 이음대로 392, 메트로시티 405·406호 (원당동)", phone:"", date:"2026-11-25", sort:"2026-11-25", src:"https://mediharu.com/opening/daily/2026-11-25", srcName:"메디하루(행안부 인허가)", note:""},
+  {id:"c23", stage:"개설신고", name:"온길한의원", region:"경기", addr:"경기도 고양시 일산서구 일현로 137, 2층 전체호 (탄현동)", phone:"031-994-7588", date:"2026-11-24", sort:"2026-11-24", src:"https://mediharu.com/opening/daily/2026-11-24", srcName:"메디하루(행안부 인허가)", note:""},
+  {id:"c24", stage:"개설신고", name:"픽세라한의원 (군포 산본)", region:"경기", addr:"경기도 군포시 산본로323번길 16-12, 센타빌딩 6층 01~10호 (산본동)", phone:"031-8068-7002", date:"2026-11-24", sort:"2026-11-24", src:"https://mediharu.com/opening/daily/2026-11-24", srcName:"메디하루(행안부 인허가)", note:"군포 산본 소재 별도 인허가 건"},
+  {id:"c25", stage:"개설신고", name:"끗한의원", region:"서울", addr:"서울특별시 송파구 송파대로 562, 9층 일부호 (신천동, 웰리스타워)", phone:"02-423-1075", date:"2026-11-23", sort:"2026-11-23", src:"https://mediharu.com/opening/daily/2026-11-23", srcName:"메디하루(행안부 인허가)", home:"https://www.kkeutclinic-jamsil.co.kr", note:"잠실 신천동 대로변 9층"},
+  {id:"c26", stage:"개설신고", name:"당수경희한의원", region:"경기", addr:"경기도 수원시 권선구 당수로 124 (다이소 건물) 4층, 405호 (당수동)", phone:"031-8042-3656", date:"2026-11-26", sort:"2026-11-26", src:"https://mediharu.com/opening/daily/2026-11-26", srcName:"메디하루(행안부 인허가)", note:"공고상 12월 신규 개원·365일 진료. 전화는 사업장 등록번호"},
+  {id:"c27", stage:"개설신고", name:"온새움한의원", region:"경기", addr:"경기도 수원시 영통구 법조로 25, 광교 SK VIEW Lake A동 248호 (하동)", phone:"031-305-1075", date:"2026-11-17", sort:"2026-11-17", src:"https://mediharu.com/opening/daily/2026-11-17", srcName:"메디하루(행안부 인허가)", note:""},
+  {id:"c28", stage:"개설신고", name:"아늠한의원", region:"인천", addr:"인천광역시 부평구 광장로 28, 3층 301~304호 (부평동)", phone:"", date:"2026-11-16", sort:"2026-11-16", src:"https://mediharu.com/opening/daily/2026-11-16", srcName:"메디하루(행안부 인허가)", note:""},
+  {id:"c29", stage:"개설신고", name:"오늘도경희한의원", region:"경기", addr:"경기도 남양주시 미금로 103, 원픽프라자 2층 203호 (다산동)", phone:"031-551-2010", date:"2026-11-11", sort:"2026-11-11", src:"https://mediharu.com/opening/daily/2026-11-11", srcName:"메디하루(행안부 인허가)", note:""},
+  {id:"c30", stage:"개설신고", name:"부천끗한의원", region:"경기", addr:"경기도 부천시 원미구 길주로 189, 우신빌딩 503호 (중동)", phone:"032-321-3388", date:"2026-11-10", sort:"2026-11-10", src:"https://mediharu.com/opening/daily/2026-11-10", srcName:"메디하루(행안부 인허가)", note:""},
+  {id:"c31", stage:"개설신고", name:"본다한의원", region:"경기", addr:"경기도 안산시 단원구 예술대학로 20, 전원빌딩 3층 302-1~302-2호 (고잔동)", phone:"031-8042-4568", date:"2026-11-09", sort:"2026-11-09", src:"https://moganmu.com/jobs/99067", srcName:"모간무(잡코리아)", note:"12월 초 개원 예정, 안산 중앙역 인근. 전화는 사업장 등록번호"},
+  {id:"c32", stage:"개설신고", name:"선목한의원", region:"인천", addr:"인천광역시 남동구 남동대로 731, 1~4층 (구월동)", phone:"", date:"2026-11-06", sort:"2026-11-06", src:"https://mediharu.com/opening/daily/2026-11-06", srcName:"메디하루(행안부 인허가)", note:"4개 층 사용 규모"},
+  {id:"c33", stage:"개설신고", name:"사암당한의원 동탄", region:"경기", addr:"경기도 화성시 동탄구 동탄광역환승로 73, 207동 170~176호 (여울동, 동탄역 반도유보라 8.0)", phone:"031-309-6161", date:"2026-11-05", sort:"2026-11-05", src:"https://saamdang.com/notice/", srcName:"사암당한의원 공지", home:"https://www.saamdang.com", note:"11/27 동탄점 개원 안내 공지. 인허가일은 메디하루 기준"},
+  {id:"c34", stage:"개설신고", name:"경희한다한의원", region:"경기", addr:"경기도 김포시 고촌읍 장차로 1, 범영빌딩 2층", phone:"031-992-1494", date:"2026-11-03", sort:"2026-11-03", src:"https://moganmu.com/jobs/83993", srcName:"모간무(널스잡)", note:"11월 중순 개원. 전화는 사업장 등록번호"},
+  {id:"c35", stage:"개설신고", name:"본맥한의원", region:"서울", addr:"서울특별시 서초구 강남대로53길 7, 강남애니타워 301호 (서초동)", phone:"02-525-0515", date:"2026-11-03", sort:"2026-11-03", src:"https://mediharu.com/opening/daily/2026-11-03", srcName:"메디하루(행안부 인허가)", note:""},
+  {id:"c36", stage:"개설신고", name:"사암당한의원 팔달점", region:"경기", addr:"경기도 수원시 팔달구 효원로 279, 110~112호 (인계동)", phone:"031-234-3383", date:"2026-11-02", sort:"2026-11-02", src:"https://mediharu.com/opening/daily/2026-11-02", srcName:"메디하루(행안부 인허가)", home:"https://www.saamdang.com", note:""},
+  {id:"c37", stage:"개설신고", name:"학아재한의원", region:"서울", addr:"서울특별시 중구 퇴계로 108, 세대빌딩 5층 502호 (회현동3가)", phone:"02-2135-8502", date:"2026-10-27", sort:"2026-10-27", src:"https://mediharu.com/opening/daily/2026-10-27", srcName:"메디하루(행안부 인허가)", note:""},
+  {id:"c38", stage:"개설신고", name:"더안녕365한의원", region:"경기", addr:"경기도 화성시 병점구 장조2로 12, 4층 408~409호 (안녕동)", phone:"031-8067-7365", date:"2026-10-26", sort:"2026-10-26", src:"https://mediharu.com/opening/daily/2026-10-26", srcName:"메디하루(행안부 인허가)", note:""},
+  {id:"c39", stage:"개설신고", name:"터한의원", region:"서울", addr:"서울특별시 은평구 진관2로 15-13, 플라이크 은평 2층 (진관동)", phone:"02-6925-3653", date:"2026-10-26", sort:"2026-10-26", src:"https://mediharu.com/opening/daily/2026-10-26", srcName:"메디하루(행안부 인허가)", note:""},
+  {id:"c40", stage:"개설신고", name:"삼성끗한의원", region:"서울", addr:"서울특별시 강남구 테헤란로87길 17, 마젤란21 아스테리움 2층 203~204호 (삼성동)", phone:"02-6952-9174", date:"2026-10-24", sort:"2026-10-24", src:"https://mediharu.com/opening/daily/2026-10-24", srcName:"메디하루(행안부 인허가)", note:""},
+  {id:"c41", stage:"개설신고", name:"경희롭다한의원", region:"경기", addr:"경기도 성남시 분당구 황새울로200번길 40, 5층 (수내동)", phone:"031-715-1080", date:"2026-10-19", sort:"2026-10-19", src:"https://mediharu.com/opening/daily/2026-10-19", srcName:"메디하루(행안부 인허가)", note:"10/26 개원, 수내역 200m"},
+  {id:"c42", stage:"개설신고", name:"위례한의원", region:"경기", addr:"경기도 성남시 수정구 위례광장로 320, 아이에스센트럴타워 215호 (창곡동)", phone:"", date:"2026-10-19", sort:"2026-10-19", src:"https://mediharu.com/opening/daily/2026-10-19", srcName:"메디하루(행안부 인허가)", note:""},
+  {id:"c43", stage:"개설신고", name:"나란히한의원", region:"경기", addr:"경기도 의왕시 평의길 34, 4층 404호 (내손동)", phone:"031-424-0011", date:"2026-10-18", sort:"2026-10-18", src:"https://mediharu.com/opening/daily/2026-10-18", srcName:"메디하루(행안부 인허가)", note:""},
+  {id:"c44", stage:"개설신고", name:"천호끗한의원", region:"서울", addr:"서울특별시 강동구 천호대로 1024, 힐스테이트 천호역 젠트리스 217~222호 (성내동)", phone:"02-6956-2501", date:"2026-10-15", sort:"2026-10-15", src:"https://mediharu.com/opening/daily/2026-10-15", srcName:"메디하루(행안부 인허가)", note:""},
+  {id:"c45", stage:"개설신고", name:"픽세라한의원 분당미금점", region:"경기", addr:"경기도 성남시 분당구 돌마로 67, 금산젬월드 304·307호 (금곡동 · 미금역 1번 출구 1분)", phone:"", date:"2026-11-20", sort:"2026-11-20", src:"https://www.hemophilia.co.kr/news/articleView.html?idxno=45909", srcName:"헤모필리아라이프(보도)", note:"11/28 개원. 피부미용 특화"},
+  {id:"c46", stage:"개설신고", name:"소율한의원", region:"서울", addr:"서울특별시 광진구 아차산로 415, 2층 (구의동 · 구의역)", phone:"02-6338-1207", date:"2026-11-19", sort:"2026-11-19", src:"https://moganmu.com/jobs/105544", srcName:"모간무(사람인)", note:"12월 초 개원. 통증·추나, 이명·수면. 전화는 사업장 등록번호"},
+];
+
+/* ================= 웹 관리판: 비밀번호 잠금 + 암호화 저장 + 실시간 동기화 ================= */
+/* 데이터 위치: Firebase Realtime Database (pickle-office 프로젝트) 안의 전용 경로.
+   - kmed_sec/v1/rec/<id> : 사용자가 적은 값(영업상태·메모·담당자·이메일·연락기록)을
+                            비밀번호에서 만든 열쇠로 암호화해 저장 (서버에도 평문 없음)
+   - kmed_sec/v1/check    : 비밀번호 확인용 표식
+   - kmed_pub/items/<id>  : 매일 아침 자동 수집이 더하는 새 한의원(공개 정보) */
+const FB_ROOT = "https://pickle-office-4b343-default-rtdb.asia-southeast1.firebasedatabase.app/pickle_office/";
+const P_SEC   = "kmed_sec/v1/rec";
+const P_CHECK = "kmed_sec/v1/check";
+const P_PUB   = "kmed_pub/items";
+const PW_SALT = "kmed-tracker-v1";
+const ENC1 = new TextEncoder(), DEC1 = new TextDecoder();
+const CLIENT = /Mobi|Android|iPhone|iPad/i.test(navigator.userAgent) ? "폰" : "PC";
+
+const REC = {};          /* id -> {status, memo, person, email, contact, ts, by} */
+const PUB = [];          /* 자동 수집이 더한 새 한의원 */
+let KEY = null, ES_SEC = null, ES_PUB = null, esRetry = 0;
+
+function nowHM(){
+  const d = new Date();
+  return String(d.getHours()).padStart(2,"0") + ":" + String(d.getMinutes()).padStart(2,"0");
+}
+function chip(text, bad){
+  const c = document.getElementById("chip");
+  if(!c) return;
+  c.textContent = text;
+  c.className = "chip" + (bad ? " bad" : "");
+}
+function b64(buf){
+  const a = new Uint8Array(buf); let s = "";
+  for(let i=0;i<a.length;i+=0x8000) s += String.fromCharCode.apply(null, a.subarray(i, i+0x8000));
+  return btoa(s);
+}
+function unb64(str){
+  const s = atob(str); const a = new Uint8Array(s.length);
+  for(let i=0;i<s.length;i++) a[i] = s.charCodeAt(i);
+  return a;
+}
+async function deriveKey(pw){
+  const base = await crypto.subtle.importKey("raw", ENC1.encode(pw), "PBKDF2", false, ["deriveKey"]);
+  return crypto.subtle.deriveKey({ name:"PBKDF2", salt: ENC1.encode(PW_SALT), iterations: 150000, hash:"SHA-256" },
+    base, { name:"AES-GCM", length:256 }, false, ["encrypt","decrypt"]);
+}
+async function seal(obj){
+  const iv = crypto.getRandomValues(new Uint8Array(12));
+  const ct = await crypto.subtle.encrypt({ name:"AES-GCM", iv }, KEY, ENC1.encode(JSON.stringify(obj)));
+  return { iv: b64(iv), d: b64(ct) };
+}
+async function unseal(blob){
+  if(!blob || !blob.iv || !blob.d) throw new Error("no blob");
+  const pt = await crypto.subtle.decrypt({ name:"AES-GCM", iv: unb64(blob.iv) }, KEY, unb64(blob.d));
+  return JSON.parse(DEC1.decode(pt));
+}
+
+/* ---------- 저장소 어댑터: 페이지의 기존 localStorage 호출을 그대로 살린다 ---------- */
+function setRecField(id, f, val){
+  const r = REC[id] || (REC[id] = {});
+  if(f === "contact"){
+    try{ r.contact = JSON.parse(val); }catch(e){ r.contact = null; }
+  } else {
+    r[f] = (val == null) ? "" : String(val);
+  }
+  r.ts = Date.now();
+  r.by = CLIENT;
+  queueSave(id);
+}
+const LS = {
+  get(key){
+    const m = /^(status|memo|person|email|contact)_(.+)$/.exec(key);
+    if(m){
+      const r = REC[m[2]];
+      if(!r) return null;
+      const v = r[m[1]];
+      if(v == null) return null;
+      return (typeof v === "object") ? JSON.stringify(v) : String(v);
+    }
+    try{ return localStorage.getItem(key); }catch(e){ return null; }
+  },
+  set(key, val){
+    const m = /^(status|memo|person|email|contact)_(.+)$/.exec(key);
+    if(m){ setRecField(m[2], m[1], val); return; }
+    try{ localStorage.setItem(key, val); }catch(e){}
+  },
+  remove(key){
+    const m = /^(status|memo|person|email|contact)_(.+)$/.exec(key);
+    if(m){ if(REC[m[2]]) delete REC[m[2]][m[1]]; if(REC[m[2]]){ REC[m[2]].ts = Date.now(); REC[m[2]].by = CLIENT; } queueSave(m[2]); return; }
+    try{ localStorage.removeItem(key); }catch(e){}
+  }
+};
+
+/* ---------- 저장(암호화 후 서버로) ---------- */
+const QUEUE = new Set();
+let flushTimer = null, flushing = false;
+function queueSave(id){
+  QUEUE.add(id);
+  chip("저장 중…");
+  clearTimeout(flushTimer);
+  flushTimer = setTimeout(flush, 450);
+}
+async function flush(){
+  if(!KEY || flushing) return;
+  if(!QUEUE.size) return;
+  flushing = true;
+  const ids = Array.from(QUEUE); QUEUE.clear();
+  let failed = false;
+  for(const id of ids){
+    try{
+      const blob = await seal(REC[id] || {});
+      blob.ts = (REC[id] && REC[id].ts) || Date.now();
+      const res = await fetch(FB_ROOT + P_SEC + "/" + encodeURIComponent(id) + ".json",
+        { method:"PUT", body: JSON.stringify(blob), headers:{ "Content-Type":"application/json" } });
+      if(!res.ok) throw new Error("HTTP " + res.status);
+    }catch(e){
+      failed = true;
+      QUEUE.add(id);
+    }
+  }
+  flushing = false;
+  if(failed){ chip("저장 실패 — 연결을 확인해 주세요", true); setTimeout(flush, 5000); }
+  else chip("동기화됨 " + nowHM());
+}
+
+/* ---------- 불러오기 ---------- */
+async function loadSec(){
+  const res = await fetch(FB_ROOT + P_SEC + ".json", { cache:"no-store" });
+  if(!res.ok) throw new Error("HTTP " + res.status);
+  const obj = (await res.json()) || {};
+  for(const id in obj){
+    try{ const v = await unseal(obj[id]); if(v && typeof v === "object") REC[id] = v; }catch(e){}
+  }
+}
+async function loadPub(){
+  const res = await fetch(FB_ROOT + P_PUB + ".json", { cache:"no-store" });
+  if(!res.ok) return;
+  const obj = (await res.json()) || {};
+  PUB.length = 0;
+  Object.values(obj).forEach(v => { if(v && v.id && v.name) PUB.push(v); });
+}
+async function verifyPassword(pw){
+  if(!(window.crypto && crypto.subtle)) throw new Error("이 브라우저에서는 암호화를 쓸 수 없습니다. 크롬·엣지 최신 버전으로 열어 주세요.");
+  KEY = await deriveKey(pw);
+  const res = await fetch(FB_ROOT + P_CHECK + ".json", { cache:"no-store" });
+  if(!res.ok) throw new Error("연결 실패 (HTTP " + res.status + ")");
+  const blob = await res.json();
+  if(!blob){
+    const b = await seal({ ok:1, v:1, made: Date.now() });
+    await fetch(FB_ROOT + P_CHECK + ".json", { method:"PUT", body: JSON.stringify(b), headers:{ "Content-Type":"application/json" } });
+    return true;
+  }
+  try{ const v = await unseal(blob); return !!(v && v.ok); }catch(e){ return false; }
+}
+
+/* ---------- 실시간 반영 ---------- */
+let renderTimer = null, needRender = false;
+function scheduleRender(){
+  needRender = true;
+  clearTimeout(renderTimer);
+  renderTimer = setTimeout(()=>{
+    if(document.activeElement && document.activeElement.closest && document.activeElement.closest("#list")) return;
+    if(needRender){ needRender = false; render(); }
+  }, 160);
+}
+document.addEventListener("focusout", ()=>{
+  if(!needRender) return;
+  setTimeout(()=>{
+    if(needRender && !(document.activeElement && document.activeElement.closest && document.activeElement.closest("#list"))){
+      needRender = false; render();
+    }
+  }, 400);
+});
+function snapshotInputs(){
+  document.querySelectorAll("#list .card").forEach(card=>{
+    const id = card.dataset.id; if(!id) return;
+    const r = REC[id] || (REC[id] = {});
+    const p = card.querySelector("input.person"); if(p) r.person = p.value.trim();
+    const e = card.querySelector("input.email"); if(e) r.email = e.value.trim();
+    const s = card.querySelector("select.status"); if(s) r.status = s.value;
+    const m = card.querySelector("textarea.memo"); if(m) r.memo = m.value;
+  });
+}
+async function applySec(path, data){
+  if(!KEY) return;
+  if(path === "/" || path === ""){
+    const obj = data || {};
+    const ids = new Set(Object.keys(obj).concat(Object.keys(REC)));
+    for(const id of ids){
+      if(!obj[id]){ delete REC[id]; continue; }
+      try{ const v = await unseal(obj[id]); if(v) REC[id] = v; }catch(e){}
+    }
+  } else {
+    const id = path.replace(/^\//, "");
+    if(!data){ delete REC[id]; }
+    else { try{ const v = await unseal(data); if(v) REC[id] = v; }catch(e){} }
+  }
+  snapshotInputs();
+  scheduleRender();
+}
+function subscribeSec(){
+  if(ES_SEC) ES_SEC.close();
+  ES_SEC = new EventSource(FB_ROOT + P_SEC + ".json");
+  ES_SEC.addEventListener("put", ev => { try{ const m = JSON.parse(ev.data); applySec(m.path, m.data); }catch(e){} });
+  ES_SEC.addEventListener("patch", ev => { try{ const m = JSON.parse(ev.data); applySec(m.path, m.data); }catch(e){} });
+  ES_SEC.onopen = () => { esRetry = 0; chip("동기화됨 " + nowHM()); };
+  ES_SEC.onerror = () => {
+    chip("연결 끊김 — 다시 연결 중", true);
+    if(ES_SEC.readyState === 2){ setTimeout(subscribeSec, Math.min(30000, 2000 * (++esRetry))); }
+  };
+}
+function subscribePub(){
+  if(ES_PUB) ES_PUB.close();
+  ES_PUB = new EventSource(FB_ROOT + P_PUB + ".json");
+  const onMsg = async ev => {
+    try{ await loadPub(); snapshotInputs(); scheduleRender(); }catch(e){}
+  };
+  ES_PUB.addEventListener("put", onMsg);
+  ES_PUB.addEventListener("patch", onMsg);
+  ES_PUB.onerror = () => { if(ES_PUB.readyState === 2) setTimeout(subscribePub, 8000); };
+}
+
+/* ---------- 잠금 화면 ---------- */
+function showLogin(msg){
+  document.getElementById("lock").style.display = "flex";
+  const m = document.getElementById("lockMsg");
+  if(m) m.textContent = msg || "";
+  document.body.classList.add("locked");
+}
+function hideLogin(){
+  document.getElementById("lock").style.display = "none";
+  document.body.classList.remove("locked");
+}
+function rememberPw(pw){
+  try{ if(pw) localStorage.setItem("kmed_pw", pw); else localStorage.removeItem("kmed_pw"); }catch(e){}
+}
+async function unlock(pw){
+  const btn = document.getElementById("btnUnlock");
+  const msg = document.getElementById("lockMsg");
+  if(!pw){ msg.textContent = "비밀번호를 입력해 주세요."; return; }
+  btn.disabled = true; msg.textContent = "확인 중…";
+  try{
+    const ok = await verifyPassword(pw);
+    if(!ok){ KEY = null; msg.textContent = "비밀번호가 맞지 않습니다. 다시 입력해 주세요."; btn.disabled = false; return; }
+    if(document.getElementById("remember").checked) rememberPw(pw); else rememberPw(null);
+    btn.disabled = false;
+    await startApp();
+  }catch(e){
+    msg.textContent = "열지 못했습니다: " + (e && e.message ? e.message : e);
+    btn.disabled = false;
+  }
+}
+async function startApp(){
+  hideLogin();
+  chip("불러오는 중…");
+  try{
+    await loadPub();
+    await loadSec();
+    render();
+    subscribeSec(); subscribePub();
+    chip("동기화됨 " + nowHM());
+  }catch(e){
+    chip("불러오기 실패 — " + (e && e.message ? e.message : e), true);
+    render();
+  }
+}
+async function boot(){
+  document.getElementById("btnUnlock").addEventListener("click", ()=> unlock(document.getElementById("pw").value));
+  document.getElementById("pw").addEventListener("keydown", e => { if(e.key === "Enter") unlock(document.getElementById("pw").value); });
+  document.getElementById("btnLock").addEventListener("click", ()=>{
+    try{ sessionStorage.removeItem("x"); }catch(e){}
+    rememberPw(null); KEY = null;
+    if(ES_SEC) ES_SEC.close(); if(ES_PUB) ES_PUB.close(); ES_SEC = ES_PUB = null;
+    document.getElementById("pw").value = "";
+    showLogin("잠갔습니다. 비밀번호를 넣어 다시 열 수 있습니다.");
+  });
+  let saved = null;
+  try{ saved = localStorage.getItem("kmed_pw"); }catch(e){}
+  if(saved){
+    try{
+      const ok = await verifyPassword(saved);
+      if(ok){ await startApp(); return; }
+      rememberPw(null);
+    }catch(e){}
+  }
+  showLogin("");
+  setTimeout(()=>{ try{ document.getElementById("pw").focus(); }catch(e){} }, 120);
+}
+
+
+
+const STATUS_LIST = ["미접촉","방문·통화","제안중","계약완료","보류"];
+
+/* ---------- 상태 저장 키 ---------- */
+const K_UPDATES = "clinic_updates_v1";
+const kStatus = id => "status_" + id;
+const kMemo   = id => "memo_" + id;
+const kPerson = id => "person_" + id;
+const kEmail  = id => "email_" + id;
+const kContact= id => "contact_" + id;
+const K_SMS = "msg_sms_v1", K_MAIL_SUB = "msg_mail_sub_v1", K_MAIL_BODY = "msg_mail_body_v1";
+const K_FROM = "gmail_from_v1", K_SENDREQ = "mail_send_req_v1";
+/* 피클이 대신 보낼 때 쓸 수 있는 연결된 구글 계정들 */
+const GMAIL_ACCOUNTS = ["edutechvision1@gmail.com","pangong2@gmail.com","theclass365@gmail.com","thecall1775@gmail.com","pandcsoft@gmail.com","hannari1775@gmail.com"];
+
+/* ---------- 문자·메일 기본 문안 ---------- */
+const DEF_SMS = [
+  "(광고) {한의원} 개원 준비 카드단말기·키오스크 안내",
+  "안녕하세요, {한의원} 담당자님. 에듀텍비전 김영환입니다.",
+  "개원 준비 중이신 것으로 보여 연락드렸습니다. 카드단말기·키오스크 설치와 유지보수를 하고 있습니다.",
+  "방문 상담이나 견적이 필요하시면 이 번호로 회신 부탁드립니다.",
+  "☎ 010-2635-8446",
+  "수신거부: 이 번호로 '수신거부' 회신"
+].join("\n");
+const DEF_MAIL_SUB = "[에듀텍비전] (광고) {한의원} 개원 준비 카드단말기·키오스크 설치 안내";
+const DEF_MAIL_BODY = [
+  "안녕하세요, {한의원} 담당자님.",
+  "에듀텍비전 김영환입니다.",
+  "",
+  "{지역}에서 개원 준비 중이신 것으로 확인되어 연락드립니다.",
+  "저희는 한의원·의원의 카드단말기와 키오스크 설치·유지보수를 하고 있습니다.",
+  "",
+  "· 카드단말기 설치 및 결제 연동",
+  "· 키오스크(무인 수납·접수) 설치",
+  "· 설치 후 방문 A/S",
+  "",
+  "개원 일정에 맞춰 견적과 설치 일정을 안내드릴 수 있습니다.",
+  "회신 주시면 바로 연락드리겠습니다. 감사합니다.",
+  "",
+  "에듀텍비전 김영환",
+  "☎ 010-2635-8446",
+  "",
+  "본 메일은 사업자 대상 안내를 위한 광고성 메일입니다. 수신을 원치 않으시면 이 메일로 '수신거부' 회신 부탁드립니다."
+].join("\n");
+
+function tplGet(key, def){
+  try{ const v = LS.getItem(key); return (v === null || v === "") ? def : v; }catch(e){ return def; }
+}
+const SMS_TPL = () => tplGet(K_SMS, DEF_SMS);
+const MAIL_SUB = () => tplGet(K_MAIL_SUB, DEF_MAIL_SUB);
+const MAIL_BODY = () => tplGet(K_MAIL_BODY, DEF_MAIL_BODY);
+function fillTpl(t, d){
+  return String(t)
+    .replace(/\{한의원\}/g, d.name || "")
+    .replace(/\{지역\}/g, d.region || "")
+    .replace(/\{주소\}/g, d.addr || "");
+}
+
+/* ---------- 연락처·담당자·기록 ---------- */
+const digits = p => String(p == null ? "" : p).replace(/[^0-9]/g, "");
+const isMobile = p => /^01[016789]/.test(digits(p));
+const telHref = p => "tel:" + digits(p);
+const smsHref = (p, body) => "sms:" + digits(p) + "?body=" + encodeURIComponent(body || "");
+const mailHref = (addr, sub, body) => "mailto:" + String(addr || "").trim() + "?subject=" + encodeURIComponent(sub || "") + "&body=" + encodeURIComponent(body || "");
+/* Gmail 작성 화면 (폰에 로그인된 Gmail 계정으로 열림) */
+const gmailHref = (addr, sub, body) => "https://mail.google.com/mail/?view=cm&fs=1"
+  + (String(addr || "").trim() ? "&to=" + encodeURIComponent(String(addr).trim()) : "")
+  + "&su=" + encodeURIComponent(sub || "") + "&body=" + encodeURIComponent(body || "");
+const getFrom = () => tplGet(K_FROM, GMAIL_ACCOUNTS[0]);
+
+function getPerson(id){ return LS.getItem(kPerson(id)) || ""; }
+function getEmail(id){ return LS.getItem(kEmail(id)) || ""; }
+function getCt(id){
+  try{ const v = JSON.parse(LS.getItem(kContact(id)) || "null"); return (v && typeof v === "object") ? v : null; }catch(e){ return null; }
+}
+function setCt(id, ch){
+  const prev = getCt(id) || {};
+  const rec = { date: ymd(), ch: ch || "기록", n: (prev.n || 0) + 1 };
+  LS.setItem(kContact(id), JSON.stringify(rec));
+  return rec;
+}
+function ctText(ct){
+  if(!ct) return "최근 연락 기록 없음";
+  const d = String(ct.date || "");
+  const md = d.length >= 10 ? d.slice(5) : d;
+  return "최근 연락 " + md + (ct.ch ? " · " + ct.ch : "") + ((ct.n || 1) > 1 ? " (" + ct.n + "회)" : "");
+}
+
+function readUpdates(){ return Array.isArray(PUB) ? PUB : []; }
+
+/* 내장 목록 + 스케줄이 넣은 갱신을 id 기준으로 병합 */
+function mergedData(){
+  const map = new Map();
+  BASE_DATA.forEach(d => map.set(d.id, Object.assign({}, d)));
+  readUpdates().forEach(u => {
+    if(!u || !u.id || !u.name) return;
+    const prev = map.get(u.id);
+    if(prev) map.set(u.id, Object.assign({}, prev, u));
+    else map.set(u.id, Object.assign({stage:"개원 예정", region:"기타", addr:"", phone:"", home:"", date:"", sort:"", src:"", srcName:"자동 수집", note:""}, u));
+  });
+  return Array.from(map.values());
+}
+
+/* ---------- 상태/메모 저장 ---------- */
+let saveTimer = null;
+function flashSaved(msg){
+  const el = document.getElementById("saved");
+  el.textContent = msg;
+  clearTimeout(saveTimer);
+  saveTimer = setTimeout(()=>{ el.textContent = ""; }, 1800);
+}
+function getStatus(id){ return LS.getItem(kStatus(id)) || "미접촉"; }
+function getMemo(id){ return LS.getItem(kMemo(id)) || ""; }
+
+/* ---------- 렌더 ---------- */
+let FILTERED = [];
+
+function matches(d){
+  const r = document.getElementById("fRegion").value;
+  const s = document.getElementById("fStage").value;
+  const st = document.getElementById("fStatus").value;
+  const q = document.getElementById("q").value.trim().toLowerCase();
+  if(r && d.region !== r) return false;
+  if(s && d.stage !== s) return false;
+  if(st && getStatus(d.id) !== st) return false;
+  if(q){
+    const hay = (d.name+" "+d.addr+" "+d.region+" "+(d.note||"")+" "+getMemo(d.id)).toLowerCase();
+    if(hay.indexOf(q) === -1) return false;
+  }
+  return true;
+}
+
+function el(tag, cls, text){
+  const n = document.createElement(tag);
+  if(cls) n.className = cls;
+  if(text != null) n.textContent = text;
+  return n;
+}
+
+function render(){
+  const all = mergedData();
+  const latest = all.map(d=> d.sort || "").filter(Boolean).sort().pop() || "";
+  document.getElementById("subline").textContent = "서울·경기·인천 · 최근 개설신고 + 개원 예정" + (latest ? " · 자료 기준 " + latest.replace(/-/g, ".") : "");
+  FILTERED = all.filter(matches).sort((a,b)=> (b.sort||"").localeCompare(a.sort||""));
+  const list = document.getElementById("list");
+  list.textContent = "";
+
+  FILTERED.forEach(d=>{
+    const card = el("div","card");
+    card.dataset.id = d.id;
+    const h = el("h2");
+    h.appendChild(el("span",null,d.name));
+    const b = el("span","badge" + (d.stage==="개원 예정" ? " open":""), d.stage==="개원 예정" ? "개원 예정" : "개설신고 완료");
+    h.appendChild(b);
+    card.appendChild(h);
+
+    const meta = el("div","meta");
+    const region = el("span");
+    region.appendChild(el("b",null,d.region));
+    region.appendChild(document.createTextNode(" · " + (d.stage==="개원 예정" ? "개원 " + d.date : "개설 " + d.date)));
+    meta.appendChild(region);
+    if(d.phone){ const p = el("span",null,"☎ " + d.phone + (isMobile(d.phone) ? " · 휴대폰" : " · 유선")); meta.appendChild(p); }
+    else if(d.stage === "개원 예정"){ meta.appendChild(el("span","nophone","☎ 개원 전 미공개")); }
+    else { meta.appendChild(el("span","nophone","☎ 번호 미확인")); }
+    card.appendChild(meta);
+
+    card.appendChild(el("div","addr", d.addr || "주소 미확인"));
+    if(d.home) card.appendChild(el("div","home", "홈 · " + d.home));
+    if(d.note) card.appendChild(el("div","note", d.note));
+
+    /* 연락 버튼 (전화·문자·복사·메일) */
+    const cb = el("div","contactbar");
+    if(d.phone){
+      const aTel = el("a","btn"); aTel.href = telHref(d.phone); aTel.textContent = "☎ 전화"; cb.appendChild(aTel);
+      const aSms = el("a","btn" + (isMobile(d.phone) ? "" : " ghost"));
+      aSms.href = smsHref(d.phone, fillTpl(SMS_TPL(), d)); aSms.textContent = "✉ 문자"; cb.appendChild(aSms);
+      const bCopy = el("button","btn ghost","⧉ 복사"); bCopy.type = "button";
+      bCopy.addEventListener("click", ()=> openCopy(d.name + " " + d.phone + "\n\n" + fillTpl(SMS_TPL(), d)));
+      cb.appendChild(bCopy);
+    }
+    const em = (getEmail(d.id) || "").trim();
+    const aGm = el("a","btn ghost", em ? "@ Gmail" : "@ Gmail (주소 필요)");
+    aGm.href = gmailHref(em, fillTpl(MAIL_SUB(), d), fillTpl(MAIL_BODY(), d));
+    aGm.addEventListener("click", (e)=>{
+      if(!getEmail(d.id).trim()){
+        e.preventDefault();
+        openGM(d.id);
+        flashSaved(d.name + " · 이메일 주소를 적으면 바로 Gmail로 열립니다");
+      }
+    });
+    cb.appendChild(aGm);
+    card.appendChild(cb);
+
+    /* 담당자·이메일 */
+    const fd = el("div","fields");
+    const inPerson = el("input","mini person");
+    inPerson.type = "text"; inPerson.placeholder = "담당자 (성함·직함)"; inPerson.value = getPerson(d.id);
+    inPerson.setAttribute("aria-label", d.name + " 담당자");
+    let tp = null;
+    inPerson.addEventListener("input", ()=>{
+      clearTimeout(tp);
+      tp = setTimeout(()=>{ LS.setItem(kPerson(d.id), inPerson.value.trim()); flashSaved(d.name + " · 담당자 저장됨"); }, 500);
+    });
+    fd.appendChild(inPerson);
+    const inEmail = el("input","mini email");
+    inEmail.type = "email"; inEmail.inputMode = "email"; inEmail.placeholder = "이메일 (있으면)"; inEmail.value = getEmail(d.id);
+    inEmail.setAttribute("aria-label", d.name + " 이메일");
+    inEmail.addEventListener("change", ()=>{
+      LS.setItem(kEmail(d.id), inEmail.value.trim());
+      flashSaved(d.name + " · 이메일 저장됨");
+      render();
+    });
+    fd.appendChild(inEmail);
+    card.appendChild(fd);
+
+    const row = el("div","row");
+    const sel = el("select","status");
+    sel.setAttribute("aria-label", d.name + " 영업상태");
+    STATUS_LIST.forEach(s=>{
+      const o = el("option",null,s); o.value = s;
+      if(getStatus(d.id) === s) o.selected = true;
+      sel.appendChild(o);
+    });
+    sel.addEventListener("change", ()=>{
+      LS.setItem(kStatus(d.id), sel.value);
+      flashSaved(d.name + " · 영업상태 저장됨");
+      renderStats();
+    });
+    row.appendChild(sel);
+
+    const memo = el("textarea","memo");
+    memo.placeholder = "메모 (담당자·연락 결과 등)";
+    memo.value = getMemo(d.id);
+    memo.setAttribute("aria-label", d.name + " 메모");
+    let t = null;
+    memo.addEventListener("input", ()=>{
+      clearTimeout(t);
+      t = setTimeout(()=>{
+        LS.setItem(kMemo(d.id), memo.value);
+        flashSaved(d.name + " · 메모 저장됨");
+      }, 500);
+    });
+    row.appendChild(memo);
+    card.appendChild(row);
+
+    const lc = el("div","lastct");
+    lc.appendChild(el("span", null, ctText(getCt(d.id))));
+    const mk = el("button","linkbtn","오늘 연락으로 기록"); mk.type = "button";
+    mk.addEventListener("click", ()=>{ setCt(d.id, "기록"); render(); flashSaved(d.name + " · 오늘 연락 기록됨"); });
+    lc.appendChild(mk);
+    card.appendChild(lc);
+
+    const src = el("div","src");
+    src.appendChild(el("span",null, "출처 · " + (d.srcName || "자동 수집")));
+    if(d.src) src.appendChild(el("span","url", d.src));
+    card.appendChild(src);
+
+    list.appendChild(card);
+  });
+
+  document.getElementById("empty").style.display = FILTERED.length ? "none" : "block";
+  document.getElementById("count").textContent = FILTERED.length + " / " + all.length + "곳";
+  const cmBtn = document.getElementById("btnContactMode");
+  if(cmBtn){ const t = contactTargets(); cmBtn.textContent = "👥 연락 모드" + (t.length ? " (" + t.length + ")" : ""); }
+  renderStats(all);
+}
+
+function renderStats(all){
+  const data = all || mergedData();
+  const st = { "개원 예정":0, "개설신고":0 };
+  const byStatus = {};
+  STATUS_LIST.forEach(s=> byStatus[s]=0);
+  data.forEach(d=>{
+    if(st[d.stage] !== undefined) st[d.stage]++;
+    byStatus[getStatus(d.id)] = (byStatus[getStatus(d.id)]||0)+1;
+  });
+  const box = document.getElementById("stats");
+  box.textContent = "";
+  const add = (n, label)=>{
+    const s = el("div","stat");
+    s.appendChild(el("b",null,String(n)));
+    s.appendChild(el("span",null,label));
+    box.appendChild(s);
+  };
+  add(data.length, "전체");
+  add(st["개원 예정"], "개원 예정");
+  add(st["개설신고"], "개설신고 완료");
+  add(byStatus["미접촉"], "미접촉");
+  add(byStatus["방문·통화"], "방문·통화");
+  add(byStatus["제안중"], "제안중");
+  add(byStatus["계약완료"], "계약완료");
+  add(byStatus["보류"], "보류");
+}
+
+/* ---------- XLSX (무압축 ZIP · OOXML · 순수 JS) ---------- */
+// __XLSX_BEGIN__
+const CRC_TABLE = (()=>{
+  const t = new Uint32Array(256);
+  for(let n=0;n<256;n++){
+    let c=n;
+    for(let k=0;k<8;k++) c = (c & 1) ? (0xEDB88320 ^ (c>>>1)) : (c>>>1);
+    t[n] = c >>> 0;
+  }
+  return t;
+})();
+function crc32(bytes){
+  let c = 0xFFFFFFFF;
+  for(let i=0;i<bytes.length;i++) c = CRC_TABLE[(c ^ bytes[i]) & 0xFF] ^ (c >>> 8);
+  return (c ^ 0xFFFFFFFF) >>> 0;
+}
+const enc = new TextEncoder();
+function dosDateTime(dt){
+  const y = dt.getFullYear();
+  const time = ((dt.getHours() & 31) << 11) | ((dt.getMinutes() & 63) << 5) | ((Math.floor(dt.getSeconds()/2)) & 31);
+  const date = (((y - 1980) & 127) << 9) | (((dt.getMonth()+1) & 15) << 5) | (dt.getDate() & 31);
+  return { time, date };
+}
+/* files: [{name, data:Uint8Array}] → zip Uint8Array (저장 방식) */
+function zipStore(files, when){
+  const dt = when || new Date();
+  const { time, date } = dosDateTime(dt);
+  const chunks = [];
+  const central = [];
+  let offset = 0;
+  files.forEach(f=>{
+    const nameB = enc.encode(f.name);
+    const crc = crc32(f.data);
+    const local = new Uint8Array(30 + nameB.length);
+    const dv = new DataView(local.buffer);
+    dv.setUint32(0, 0x04034b50, true);
+    dv.setUint16(4, 20, true);       // version needed
+    dv.setUint16(6, 0x0800, true);   // UTF-8 flag
+    dv.setUint16(8, 0, true);        // store
+    dv.setUint16(10, time, true);
+    dv.setUint16(12, date, true);
+    dv.setUint32(14, crc, true);
+    dv.setUint32(18, f.data.length, true);
+    dv.setUint32(22, f.data.length, true);
+    dv.setUint16(26, nameB.length, true);
+    dv.setUint16(28, 0, true);
+    local.set(nameB, 30);
+    chunks.push(local, f.data);
+
+    const cd = new Uint8Array(46 + nameB.length);
+    const cv = new DataView(cd.buffer);
+    cv.setUint32(0, 0x02014b50, true);
+    cv.setUint16(4, 20, true);       // version made by
+    cv.setUint16(6, 20, true);       // version needed
+    cv.setUint16(8, 0x0800, true);
+    cv.setUint16(10, 0, true);
+    cv.setUint16(12, time, true);
+    cv.setUint16(14, date, true);
+    cv.setUint32(16, crc, true);
+    cv.setUint32(20, f.data.length, true);
+    cv.setUint32(24, f.data.length, true);
+    cv.setUint16(28, nameB.length, true);
+    cv.setUint16(30, 0, true);
+    cv.setUint16(32, 0, true);
+    cv.setUint16(34, 0, true);
+    cv.setUint16(36, 0, true);
+    cv.setUint32(38, 0, true);
+    cv.setUint32(42, offset, true);
+    cd.set(nameB, 46);
+    central.push(cd);
+    offset += local.length + f.data.length;
+  });
+  let cdSize = 0;
+  central.forEach(c=> cdSize += c.length);
+  const end = new Uint8Array(22);
+  const ev = new DataView(end.buffer);
+  ev.setUint32(0, 0x06054b50, true);
+  ev.setUint16(4, 0, true);
+  ev.setUint16(6, 0, true);
+  ev.setUint16(8, files.length, true);
+  ev.setUint16(10, files.length, true);
+  ev.setUint32(12, cdSize, true);
+  ev.setUint32(16, offset, true);
+  ev.setUint16(20, 0, true);
+  const all = chunks.concat(central, [end]);
+  let total = 0;
+  all.forEach(c=> total += c.length);
+  const out = new Uint8Array(total);
+  let p = 0;
+  all.forEach(c=>{ out.set(c, p); p += c.length; });
+  return out;
+}
+function xmlEsc(s){
+  return String(s == null ? "" : s)
+    .replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;")
+    .replace(/"/g,"&quot;").replace(/'/g,"&apos;")
+    .replace(/[\u0000-\u0008\u000B\u000C\u000E-\u001F]/g,"");
+}
+function colName(i){
+  let s = "";
+  i = i + 1;
+  while(i > 0){ const m = (i - 1) % 26; s = String.fromCharCode(65 + m) + s; i = Math.floor((i - 1) / 26); }
+  return s;
+}
+function sheetXml(header, rows){
+  const W = [10,28,8,44,15,14,26,26,17,12,14,44];
+  const cols = header.map((h,i)=>'<col min="'+(i+1)+'" max="'+(i+1)+'" width="'+(W[i]||16)+'" customWidth="1"/>').join("");
+  let sd = '<row r="1">' + header.map((h,i)=>'<c r="'+colName(i)+'1" t="inlineStr" s="1"><is><t xml:space="preserve">'+xmlEsc(h)+'</t></is></c>').join("") + '</row>';
+  rows.forEach((r,ri)=>{
+    const n = ri + 2;
+    sd += '<row r="'+n+'">' + r.map((v,i)=>'<c r="'+colName(i)+n+'" t="inlineStr"><is><t xml:space="preserve">'+xmlEsc(v)+'</t></is></c>').join("") + '</row>';
+  });
+  const last = colName(header.length - 1) + (rows.length + 1);
+  return '<?xml version="1.0" encoding="UTF-8" standalone="yes"?>'
+    + '<worksheet xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main">'
+    + '<dimension ref="A1:'+last+'"/>'
+    + '<sheetViews><sheetView workbookViewId="0"><pane ySplit="1" topLeftCell="A2" activePane="bottomLeft" state="frozen"/></sheetView></sheetViews>'
+    + '<sheetFormatPr defaultRowHeight="16"/>'
+    + '<cols>'+cols+'</cols>'
+    + '<sheetData>'+sd+'</sheetData>'
+    + '<autoFilter ref="A1:'+last+'"/>'
+    + '</worksheet>';
+}
+function stylesXml(){
+  return '<?xml version="1.0" encoding="UTF-8" standalone="yes"?>'
+    + '<styleSheet xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main">'
+    + '<fonts count="2">'
+    + '<font><sz val="11"/><name val="Malgun Gothic"/></font>'
+    + '<font><b/><sz val="11"/><name val="Malgun Gothic"/></font>'
+    + '</fonts>'
+    + '<fills count="3"><fill><patternFill patternType="none"/></fill><fill><patternFill patternType="gray125"/></fill>'
+    + '<fill><patternFill patternType="solid"><fgColor rgb="FFE6F4F1"/><bgColor indexed="64"/></patternFill></fill></fills>'
+    + '<borders count="1"><border><left/><right/><top/><bottom/><diagonal/></border></borders>'
+    + '<cellStyleXfs count="1"><xf numFmtId="0" fontId="0" fillId="0" borderId="0"/></cellStyleXfs>'
+    + '<cellXfs count="2"><xf numFmtId="0" fontId="0" fillId="0" borderId="0" xfId="0"/>'
+    + '<xf numFmtId="0" fontId="1" fillId="2" borderId="0" xfId="0" applyFont="1" applyFill="1"/></cellXfs>'
+    + '<cellStyles count="1"><cellStyle name="Normal" xfId="0" builtinId="0"/></cellStyles>'
+    + '</styleSheet>';
+}
+function buildXlsx(header, rows){
+  const files = [
+    { name:"[Content_Types].xml", data: enc.encode('<?xml version="1.0" encoding="UTF-8" standalone="yes"?>'
+      + '<Types xmlns="http://schemas.openxmlformats.org/package/2006/content-types">'
+      + '<Default Extension="rels" ContentType="application/vnd.openxmlformats-package.relationships+xml"/>'
+      + '<Default Extension="xml" ContentType="application/xml"/>'
+      + '<Override PartName="/xl/workbook.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.sheet.main+xml"/>'
+      + '<Override PartName="/xl/worksheets/sheet1.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.worksheet+xml"/>'
+      + '<Override PartName="/xl/styles.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.styles+xml"/>'
+      + '</Types>') },
+    { name:"_rels/.rels", data: enc.encode('<?xml version="1.0" encoding="UTF-8" standalone="yes"?>'
+      + '<Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships">'
+      + '<Relationship Id="rId1" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/officeDocument" Target="xl/workbook.xml"/>'
+      + '</Relationships>') },
+    { name:"xl/workbook.xml", data: enc.encode('<?xml version="1.0" encoding="UTF-8" standalone="yes"?>'
+      + '<workbook xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main" xmlns:r="http://schemas.openxmlformats.org/officeDocument/2006/relationships">'
+      + '<sheets><sheet name="개원현황" sheetId="1" r:id="rId1"/></sheets></workbook>') },
+    { name:"xl/_rels/workbook.xml.rels", data: enc.encode('<?xml version="1.0" encoding="UTF-8" standalone="yes"?>'
+      + '<Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships">'
+      + '<Relationship Id="rId1" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/worksheet" Target="worksheets/sheet1.xml"/>'
+      + '<Relationship Id="rId2" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/styles" Target="styles.xml"/>'
+      + '</Relationships>') },
+    { name:"xl/styles.xml", data: enc.encode(stylesXml()) },
+    { name:"xl/worksheets/sheet1.xml", data: enc.encode(sheetXml(header, rows)) }
+  ];
+  return zipStore(files, new Date());
+}
+// __XLSX_END__
+
+function ymd(){
+  const d = new Date();
+  const p = n => String(n).padStart(2,"0");
+  return d.getFullYear() + "-" + p(d.getMonth()+1) + "-" + p(d.getDate());
+}
+
+function downloadXlsx(rows, label){
+  const header = ["구분","한의원명","지역","세부주소","전화번호","담당자","이메일","홈페이지","개원예정/인허가일","영업상태","최근연락","메모"];
+  const body = rows.map(d=>{
+    const ct = getCt(d.id);
+    return [
+      d.stage === "개원 예정" ? "개원 예정" : "개설신고 완료",
+      d.name, d.region, d.addr, d.phone || "미확인",
+      getPerson(d.id), getEmail(d.id), d.home || "", d.date || "미확인",
+      getStatus(d.id),
+      ct ? ((ct.date || "") + (ct.ch ? " " + ct.ch : "")).trim() : "",
+      getMemo(d.id)
+    ];
+  });
+  const bytes = buildXlsx(header, body);
+  const blob = new Blob([bytes], {type:"application/vnd.openxmlformats-officedocument.spreadsheetml.sheet"});
+  const url = URL.createObjectURL(blob);
+  const a = document.createElement("a");
+  a.href = url;
+  a.download = "수도권_한의원_개원현황_" + ymd() + ".xlsx";
+  document.body.appendChild(a);
+  a.click();
+  setTimeout(()=>{ URL.revokeObjectURL(url); a.remove(); }, 4000);
+  flashSaved(label + " " + body.length + "건 엑셀 생성");
+}
+
+/* ---------- 이벤트 ---------- */
+["q","fRegion","fStage","fStatus"].forEach(id=>{
+  const node = document.getElementById(id);
+  node.addEventListener(id === "q" ? "input" : "change", render);
+});
+document.getElementById("btnXlsx").addEventListener("click", ()=>{
+  if(!FILTERED.length){ flashSaved("현재 조건에 해당하는 항목이 없습니다"); return; }
+  downloadXlsx(FILTERED, "현재 목록");
+});
+document.getElementById("btnXlsxAll").addEventListener("click", ()=>{
+  const all = mergedData().sort((a,b)=> (b.sort||"").localeCompare(a.sort||""));
+  downloadXlsx(all, "전체 목록");
+});
+document.getElementById("btnXlsxSticky").addEventListener("click", ()=>{
+  if(FILTERED.length) downloadXlsx(FILTERED, "현재 목록");
+  else downloadXlsx(mergedData().sort((a,b)=> (b.sort||"").localeCompare(a.sort||"")), "전체 목록");
+});
+document.getElementById("btnTmpl").addEventListener("click", openTmpl);
+document.getElementById("tmplClose").addEventListener("click", closeTmpl);
+document.getElementById("tplSave").addEventListener("click", ()=>{
+  LS.setItem(K_SMS, document.getElementById("tplSms").value);
+  LS.setItem(K_MAIL_SUB, document.getElementById("tplMailSub").value);
+  LS.setItem(K_MAIL_BODY, document.getElementById("tplMailBody").value);
+  closeTmpl(); render(); flashSaved("문안 저장됨");
+});
+document.getElementById("tplReset").addEventListener("click", ()=>{
+  document.getElementById("tplSms").value = DEF_SMS;
+  document.getElementById("tplMailSub").value = DEF_MAIL_SUB;
+  document.getElementById("tplMailBody").value = DEF_MAIL_BODY;
+});
+document.getElementById("btnContactMode").addEventListener("click", openCM);
+document.getElementById("cmClose").addEventListener("click", closeCM);
+document.getElementById("copyClose").addEventListener("click", closeCopy);
+document.getElementById("copyTry").addEventListener("click", ()=>{
+  const box = document.getElementById("copyText");
+  let ok = false;
+  try{
+    const range = document.createRange();
+    range.selectNodeContents(box);
+    const sel = window.getSelection();
+    sel.removeAllRanges();
+    sel.addRange(range);
+    ok = document.execCommand("copy");
+  }catch(e){ ok = false; }
+  flashSaved(ok ? "복사됨" : "길게 눌러 직접 복사해 주세요");
+});
+document.getElementById("ovl").addEventListener("click", ()=>{ closeTmpl(); closeCM(); closeCopy(); });
+window.addEventListener("storage", e=>{ if(e.key === K_UPDATES) render(); });
+document.addEventListener("visibilitychange", ()=>{ if(!document.hidden) render(); });
+
+/* ---------- 연락 모드 ---------- */
+const NOT_TARGET = ["계약완료","보류"];
+function contactTargets(){
+  return FILTERED.filter(d => digits(d.phone) && NOT_TARGET.indexOf(getStatus(d.id)) === -1);
+}
+let CM = { list: [], i: 0 };
+function openCM(){
+  const t = contactTargets();
+  if(!t.length){ flashSaved("연락할 번호가 있는 항목이 없습니다 (검색·필터를 확인해 주세요)"); return; }
+  CM = { list: t, i: 0 };
+  document.getElementById("cmSheet").classList.add("on");
+  document.getElementById("ovl").classList.add("on");
+  drawCM();
+}
+function closeCM(){
+  document.getElementById("cmSheet").classList.remove("on");
+  document.getElementById("ovl").classList.remove("on");
+  if(CM.list.length) render();
+}
+function cmNext(){
+  CM.i++;
+  if(CM.i >= CM.list.length){
+    const n = CM.list.length;
+    closeCM();
+    flashSaved("연락 모드 끝 — " + n + "곳 확인");
+  } else drawCM();
+}
+function cmMark(d, ch){
+  setCt(d.id, ch);
+  if(getStatus(d.id) === "미접촉") LS.setItem(kStatus(d.id), "방문·통화");
+  flashSaved(d.name + " · " + ch + " 기록");
+  cmNext();
+}
+function drawCM(){
+  const d = CM.list[CM.i];
+  if(!d) return;
+  const n = CM.list.length;
+  document.getElementById("cmProgText").textContent = (CM.i + 1) + " / " + n + "곳";
+  document.getElementById("cmProg").style.width = Math.round(CM.i / n * 100) + "%";
+  const box = document.getElementById("cmBody");
+  box.textContent = "";
+
+  const nm = el("div","cm-name");
+  nm.appendChild(el("span", null, d.name));
+  nm.appendChild(el("span","badge" + (d.stage === "개원 예정" ? " open" : ""), d.stage === "개원 예정" ? "개원 예정" : "개설신고 완료"));
+  if(getStatus(d.id) !== "미접촉") nm.appendChild(el("span","chiphint", getStatus(d.id)));
+  box.appendChild(nm);
+
+  box.appendChild(el("div","meta", d.region + " · " + (d.stage === "개원 예정" ? "개원 " + d.date : "개설 " + d.date)));
+  box.appendChild(el("div","addr", d.addr || "주소 미확인"));
+  box.appendChild(el("div","cm-phone", "☎ " + (d.phone || "번호 없음") + (d.phone ? (isMobile(d.phone) ? " · 휴대폰" : " · 유선") : "")));
+  if(d.phone && !isMobile(d.phone)) box.appendChild(el("div","warnline", "유선번호입니다. 문자는 도달하지 않을 수 있으니 전화를 권합니다."));
+
+  const msg = el("textarea");
+  msg.rows = 8; msg.style.marginTop = "8px";
+  msg.value = fillTpl(SMS_TPL(), d);
+  msg.setAttribute("aria-label", d.name + " 문자 문안");
+  box.appendChild(msg);
+
+  const cb = el("div","contactbar");
+  if(d.phone){
+    const aTel = el("a","btn"); aTel.href = telHref(d.phone); aTel.textContent = "☎ 전화 걸기"; cb.appendChild(aTel);
+    const aSms = el("a","btn"); aSms.href = smsHref(d.phone, msg.value); aSms.textContent = "✉ 메시지 앱"; cb.appendChild(aSms);
+    msg.addEventListener("input", ()=>{ aSms.href = smsHref(d.phone, msg.value); });
+    const bCopy = el("button","btn ghost","⧉ 문안 복사"); bCopy.type = "button";
+    bCopy.addEventListener("click", ()=> openCopy(d.phone + "\n\n" + msg.value));
+    cb.appendChild(bCopy);
+  }
+  const em = (getEmail(d.id) || "").trim();
+  if(em){
+    const aGm = el("a","btn ghost"); aGm.href = gmailHref(em, fillTpl(MAIL_SUB(), d), fillTpl(MAIL_BODY(), d)); aGm.textContent = "@ Gmail"; cb.appendChild(aGm);
+  }
+  box.appendChild(cb);
+
+  const foot = el("div","cm-foot");
+  const bSkip = el("button","ghost","건너뛰기"); bSkip.type = "button";
+  bSkip.addEventListener("click", ()=>{ cmNext(); });
+  const bCall = el("button","ghost","통화함"); bCall.type = "button";
+  bCall.addEventListener("click", ()=>{ cmMark(d, "통화"); });
+  const bSent = el("button", null, "문자 보냄"); bSent.type = "button";
+  bSent.addEventListener("click", ()=>{ cmMark(d, "문자"); });
+  foot.appendChild(bSkip); foot.appendChild(bCall); foot.appendChild(bSent);
+  box.appendChild(foot);
+
+  box.appendChild(el("div","note", "보낸 뒤 [문자 보냄]이나 [통화함]을 누르면 영업상태가 '방문·통화'로 바뀌고 오늘 날짜가 기록됩니다."));
+}
+
+/* ---------- 문안 편집 ---------- */
+function openTmpl(){
+  document.getElementById("tplSms").value = SMS_TPL();
+  document.getElementById("tplMailSub").value = MAIL_SUB();
+  document.getElementById("tplMailBody").value = MAIL_BODY();
+  document.getElementById("tmplSheet").classList.add("on");
+  document.getElementById("ovl").classList.add("on");
+}
+function closeTmpl(){
+  document.getElementById("tmplSheet").classList.remove("on");
+  document.getElementById("ovl").classList.remove("on");
+}
+
+/* ---------- 복사 시트 ---------- */
+let COPY_TXT = "";
+function openCopy(txt){
+  COPY_TXT = String(txt || "");
+  document.getElementById("copyText").textContent = COPY_TXT;
+  document.getElementById("copySheet").classList.add("on");
+  document.getElementById("ovl").classList.add("on");
+}
+function closeCopy(){
+  document.getElementById("copySheet").classList.remove("on");
+  document.getElementById("ovl").classList.remove("on");
+}
+
+/* ---------- Gmail 발송 모드 ---------- */
+let GM = { list: [], i: 0 };
+let GMUI = null;
+function gmTargets(){
+  const withMail = [], rest = [];
+  FILTERED.forEach(d => { (getEmail(d.id).trim() ? withMail : rest).push(d); });
+  return withMail.concat(rest);
+}
+function gmCur(){ return GM.list[GM.i] || null; }
+function openGM(id){
+  const t = gmTargets();
+  if(!t.length){ flashSaved("보낼 항목이 없습니다 (검색·필터를 확인해 주세요)"); return; }
+  let idx = id ? t.findIndex(d => d.id === id) : 0;
+  if(idx < 0) idx = 0;
+  GM = { list: t, i: idx };
+  document.getElementById("gmSheet").classList.add("on");
+  document.getElementById("ovl").classList.add("on");
+  drawGM();
+}
+function closeGM(){
+  document.getElementById("gmSheet").classList.remove("on");
+  document.getElementById("ovl").classList.remove("on");
+  render();
+}
+function gmNext(){
+  GM.i++;
+  if(GM.i >= GM.list.length){ const n = GM.list.length; closeGM(); flashSaved("Gmail — " + n + "곳 확인"); }
+  else drawGM();
+}
+function gmCommitEmail(){
+  const d = gmCur(); if(!d || !GMUI) return "";
+  const v = GMUI.to.value.trim();
+  if(v !== getEmail(d.id)) LS.setItem(kEmail(d.id), v);
+  return v;
+}
+function gmSync(){
+  if(!GMUI) return;
+  GMUI.open.href = gmailHref(GMUI.to.value, GMUI.sub.value, GMUI.body.value);
+}
+function gmSaveReq(){
+  const d = gmCur(); if(!d || !GMUI) return;
+  const req = { id: d.id, name: d.name, to: gmCommitEmail(), from: getFrom(),
+                subject: GMUI.sub.value, body: GMUI.body.value, at: new Date().toISOString() };
+  LS.setItem(K_SENDREQ, JSON.stringify(req));
+  flashSaved(d.name + " · 피클에게 발송 요청 저장됨");
+}
+function drawGM(){
+  const d = gmCur(); if(!d) return;
+  const n = GM.list.length;
+  document.getElementById("gmProgText").textContent = (GM.i + 1) + " / " + n + "곳";
+  document.getElementById("gmProg").style.width = Math.round(GM.i / n * 100) + "%";
+  const box = document.getElementById("gmBody"); box.textContent = "";
+
+  const nm = el("div","cm-name");
+  nm.appendChild(el("span", null, d.name));
+  nm.appendChild(el("span","badge" + (d.stage === "개원 예정" ? " open" : ""), d.stage === "개원 예정" ? "개원 예정" : "개설신고 완료"));
+  if(getStatus(d.id) !== "미접촉") nm.appendChild(el("span","chiphint", getStatus(d.id)));
+  box.appendChild(nm);
+  box.appendChild(el("div","meta", d.region + " · " + (d.stage === "개원 예정" ? "개원 " + d.date : "개설 " + d.date)));
+  box.appendChild(el("div","addr", d.addr || "주소 미확인"));
+
+  const fFrom = el("div","field");
+  fFrom.appendChild(el("label", null, "보내는 Gmail 계정 (피클이 대신 보낼 때)"));
+  const selFrom = el("select");
+  GMAIL_ACCOUNTS.forEach(a => { const o = el("option", null, a); o.value = a; if(a === getFrom()) o.selected = true; selFrom.appendChild(o); });
+  selFrom.setAttribute("aria-label", "보내는 Gmail 계정");
+  selFrom.addEventListener("change", ()=>{ LS.setItem(K_FROM, selFrom.value); flashSaved("보내는 계정 · " + selFrom.value); });
+  fFrom.appendChild(selFrom); box.appendChild(fFrom);
+
+  const fTo = el("div","field");
+  fTo.appendChild(el("label", null, "받는 이메일 (비어 있으면 여기에 적으세요 — 저장됩니다)"));
+  const inTo = el("input"); inTo.type = "email"; inTo.inputMode = "email"; inTo.placeholder = "clinic@example.com"; inTo.value = getEmail(d.id);
+  inTo.setAttribute("aria-label", d.name + " 받는 이메일");
+  fTo.appendChild(inTo); box.appendChild(fTo);
+
+  const fSub = el("div","field");
+  fSub.appendChild(el("label", null, "메일 제목"));
+  const inSub = el("input"); inSub.type = "text"; inSub.value = fillTpl(MAIL_SUB(), d);
+  inSub.setAttribute("aria-label", d.name + " 메일 제목");
+  fSub.appendChild(inSub); box.appendChild(fSub);
+
+  const fBody = el("div","field");
+  fBody.appendChild(el("label", null, "메일 본문"));
+  const inBody = el("textarea"); inBody.rows = 10; inBody.value = fillTpl(MAIL_BODY(), d);
+  inBody.setAttribute("aria-label", d.name + " 메일 본문");
+  fBody.appendChild(inBody); box.appendChild(fBody);
+
+  GMUI = { to: inTo, sub: inSub, body: inBody, open: document.getElementById("gmOpen") };
+  [inTo, inSub, inBody].forEach(x => x.addEventListener("input", gmSync));
+  inTo.addEventListener("change", ()=>{ gmCommitEmail(); flashSaved(d.name + " · 이메일 저장됨"); });
+  gmSync();
+  if(!getEmail(d.id).trim()) setTimeout(()=>{ try{ inTo.focus(); }catch(e){} }, 80);
+}
+
+document.getElementById("btnGmail").addEventListener("click", ()=> openGM());
+document.getElementById("gmClose").addEventListener("click", closeGM);
+document.getElementById("gmSkip").addEventListener("click", gmNext);
+document.getElementById("gmDone").addEventListener("click", ()=>{
+  const d = gmCur(); if(!d) return;
+  gmCommitEmail();
+  setCt(d.id, "메일");
+  if(getStatus(d.id) === "미접촉") LS.setItem(kStatus(d.id), "방문·통화");
+  flashSaved(d.name + " · 메일 보냄 기록");
+  gmNext();
+});
+document.getElementById("gmCopy").addEventListener("click", ()=>{
+  const d = gmCur(); if(!d || !GMUI) return;
+  const to = GMUI.to.value.trim();
+  openCopy("받는 사람: " + (to || "(이메일 없음)") + "\n제목: " + GMUI.sub.value + "\n\n" + GMUI.body.value);
+});
+document.getElementById("gmOpen").addEventListener("click", ()=>{
+  const d = gmCur(); if(!d) return;
+  if(!GMUI.to.value.trim()) flashSaved("받는 이메일을 적으면 받는 사람까지 채워집니다");
+  gmCommitEmail();
+});
+document.getElementById("gmPrompt").addEventListener("click", ()=>{
+  const d = gmCur(); if(!d || !GMUI) return;
+  const to = GMUI.to.value.trim();
+  openCopy("받는 사람: " + (to || "(이메일 없음)") + "\n제목: " + GMUI.sub.value + "\n\n" + GMUI.body.value);
+  flashSaved("문안을 복사했습니다 — 피클 채팅에 붙여넣고 보내 달라고 하세요");
+});
+
+boot();
+</script>
+</body>
+</html>
