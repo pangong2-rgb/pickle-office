@@ -366,7 +366,7 @@ function setRecField(id, f, val){
   queueSave(id);
 }
 const LS = {
-  get(key){
+  getItem(key){
     const m = /^(status|memo|person|email|contact)_(.+)$/.exec(key);
     if(m){
       const r = REC[m[2]];
@@ -377,12 +377,12 @@ const LS = {
     }
     try{ return localStorage.getItem(key); }catch(e){ return null; }
   },
-  set(key, val){
+  setItem(key, val){
     const m = /^(status|memo|person|email|contact)_(.+)$/.exec(key);
     if(m){ setRecField(m[2], m[1], val); return; }
     try{ localStorage.setItem(key, val); }catch(e){}
   },
-  remove(key){
+  removeItem(key){
     const m = /^(status|memo|person|email|contact)_(.+)$/.exec(key);
     if(m){ if(REC[m[2]]) delete REC[m[2]][m[1]]; if(REC[m[2]]){ REC[m[2]].ts = Date.now(); REC[m[2]].by = CLIENT; } queueSave(m[2]); return; }
     try{ localStorage.removeItem(key); }catch(e){}
