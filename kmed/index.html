@@ -551,7 +551,9 @@ async function startApp(){
     render();
   }
 }
+let BOOTED = false;
 async function boot(){
+  if(BOOTED) return; BOOTED = true;
   document.getElementById("btnUnlock").addEventListener("click", ()=> unlock(document.getElementById("pw").value));
   document.getElementById("pw").addEventListener("keydown", e => { if(e.key === "Enter") unlock(document.getElementById("pw").value); });
   document.getElementById("btnLock").addEventListener("click", ()=>{
@@ -561,18 +563,31 @@ async function boot(){
     document.getElementById("pw").value = "";
     showLogin("잠갔습니다. 비밀번호를 넣어 다시 열 수 있습니다.");
   });
+  /* 5초 뒤에도 아무것도 안 뜨면 잠금 화면을 보여 준다(안전장치) */
+  setTimeout(()=>{
+    const noCards = document.querySelectorAll("#list .card").length === 0;
+    if(noCards && document.getElementById("lock").style.display !== "flex") showLogin("");
+  }, 5000);
+
   let saved = null;
   try{ saved = localStorage.getItem("kmed_pw"); }catch(e){}
   if(saved){
-    try{
-      const ok = await verifyPassword(saved);
-      if(ok){ await startApp(); return; }
-      rememberPw(null);
-    }catch(e){}
+    let ok = false;
+    try{ ok = await verifyPassword(saved); }catch(e){ ok = false; }
+    if(ok){
+      try{ await startApp(); return; }
+      catch(e){ showLogin("불러오지 못했습니다: " + (e && e.message ? e.message : e)); return; }
+    }
+    rememberPw(null);
   }
   showLogin("");
   setTimeout(()=>{ try{ document.getElementById("pw").focus(); }catch(e){} }, 120);
 }
+window.addEventListener("error", ev => {
+  if(document.getElementById("lock").style.display !== "flex" && document.querySelectorAll("#list .card").length === 0){
+    showLogin("화면을 여는 중 문제가 생겼습니다: " + (ev.message || ""));
+  }
+});
 
 
 
