@@ -467,18 +467,8 @@ document.addEventListener("focusout", ()=>{
     if(needRender && !(document.activeElement && document.activeElement.closest && document.activeElement.closest("#list"))){
       needRender = false; render();
     }
-  }, 400);
+  }, 700);
 });
-function snapshotInputs(){
-  document.querySelectorAll("#list .card").forEach(card=>{
-    const id = card.dataset.id; if(!id) return;
-    const r = REC[id] || (REC[id] = {});
-    const p = card.querySelector("input.person"); if(p) r.person = p.value.trim();
-    const e = card.querySelector("input.email"); if(e) r.email = e.value.trim();
-    const s = card.querySelector("select.status"); if(s) r.status = s.value;
-    const m = card.querySelector("textarea.memo"); if(m) r.memo = m.value;
-  });
-}
 async function applySec(path, data){
   if(!KEY) return;
   if(path === "/" || path === ""){
@@ -493,7 +483,6 @@ async function applySec(path, data){
     if(!data){ delete REC[id]; }
     else { try{ const v = await unseal(data); if(v) REC[id] = v; }catch(e){} }
   }
-  snapshotInputs();
   scheduleRender();
 }
 function subscribeSec(){
@@ -511,7 +500,7 @@ function subscribePub(){
   if(ES_PUB) ES_PUB.close();
   ES_PUB = new EventSource(FB_ROOT + P_PUB + ".json");
   const onMsg = async ev => {
-    try{ await loadPub(); snapshotInputs(); scheduleRender(); }catch(e){}
+    try{ await loadPub(); scheduleRender(); }catch(e){}
   };
   ES_PUB.addEventListener("put", onMsg);
   ES_PUB.addEventListener("patch", onMsg);
