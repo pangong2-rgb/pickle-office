@@ -31,6 +31,12 @@
   h1{font-size:19px;margin:0;letter-spacing:-.02em}
   .sub{color:var(--muted);font-size:12.5px;margin-top:3px}
   .top{display:flex;flex-direction:column;gap:2px;margin-bottom:12px}
+  /* 관리판 전환 탭 */
+  .navtabs{display:flex;gap:6px;overflow-x:auto;padding-bottom:2px;scrollbar-width:none;margin:0 0 10px}
+  .navtabs::-webkit-scrollbar{display:none}
+  .navtabs a{flex:0 0 auto;text-decoration:none;font-size:12.5px;font-weight:700;padding:8px 12px;border-radius:10px;
+    border:1px solid var(--line);background:var(--card);color:var(--muted);box-shadow:var(--shadow);white-space:nowrap}
+  .navtabs a.on{background:var(--accent);color:#fff;border-color:transparent}
   .stats{display:flex;gap:6px;overflow-x:auto;padding-bottom:2px;scrollbar-width:none}
   .stats::-webkit-scrollbar{display:none}
   .stat{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:7px 10px;min-width:fit-content;box-shadow:var(--shadow)}
@@ -143,6 +149,11 @@
 </div>
 
 <div class="wrap">
+  <nav class="navtabs" aria-label="영업 관리판 전환">
+    <a href="./" class="on" aria-current="page">🏥 수도권 한의원 관리판</a>
+    <a href="../academy/">🏫 전국 학원·교습소 관리판</a>
+  </nav>
+
   <div class="top">
     <div class="syncbar"><span class="chip" id="chip">연결 중…</span><button class="linkbtn" id="btnLock" type="button">잠그기</button></div>
     <h1>수도권 한의원 개원 현황</h1>
